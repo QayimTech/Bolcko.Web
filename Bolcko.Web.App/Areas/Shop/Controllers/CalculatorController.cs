@@ -12,11 +12,28 @@ namespace Bolcko.Web.App.Areas.Shop.Controllers
     {
         private readonly IServiceManager _serviceManager;
         private readonly IUnitOfWork _uow;
+        private readonly Blocko.Services.AI.IAiConstructionService _aiService;
 
-        public CalculatorController(IServiceManager serviceManager, IUnitOfWork uow)
+        public CalculatorController(
+            IServiceManager serviceManager,
+            IUnitOfWork uow,
+            Blocko.Services.AI.IAiConstructionService aiService)
         {
             _serviceManager = serviceManager;
             _uow = uow;
+            _aiService = aiService;
+        }
+
+        [HttpPost]
+        [Route("Shop/Calculator/AiGenerateBim")]
+        public async Task<IActionResult> AiGenerateBim([FromBody] Blocko.Services.AI.AiDesignRequest request, CancellationToken ct)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.Prompt))
+            {
+                return BadRequest(new { success = false, message = "Prompt is required." });
+            }
+            var result = await _aiService.GenerateBimAndBoqAsync(request, ct);
+            return Ok(result);
         }
 
         [HttpGet]

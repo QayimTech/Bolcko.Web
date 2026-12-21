@@ -23,8 +23,13 @@
             </p>
         </div>
 
-        <!-- Right Controls: X-Ray Skeleton Toggle & Lighting Presets -->
+        <!-- Right Controls: X-Ray Skeleton Toggle & AI Studio Toggle -->
         <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="toggleAiBimStudio()" id="aiBimTabBtn"
+                    class="px-3 py-1.5 rounded-xl border border-emerald-500/40 text-xs font-bold text-emerald-300 bg-emerald-950/60 hover:bg-emerald-900/60 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-emerald-400">psychology</span>
+                <span>@(isEn ? "AI 3D BIM Studio" : "استوديو AI 3D BIM")</span>
+            </button>
             <button type="button" onclick="BlockoCalculator.toggleXRayMode()" id="xrayBtn"
                     class="px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-750 hover:border-slate-600 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-sm text-indigo-400">visibility</span>
@@ -32,6 +37,90 @@
             </button>
         </div>
     </div>
+
+    <!-- AI 3D BIM Studio Panel (Collapsible Dedicated Tab) -->
+    <div id="aiBimStudioPanel" class="hidden bg-slate-950/90 border border-emerald-500/30 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-emerald-400 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">auto_awesome</span>
+                <span>@(isEn ? "Describe your building, land size, sun/wind & target country code:" : "اوصف مبناك، حجم الأرض، اتجاه الشمس/الرياح، والكود الهندسي المطلوب:")</span>
+            </span>
+            <select id="aiCountryCode" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 font-bold">
+                <option value="JO">@(isEn ? "Jordan Code (JO)" : "الكود الأردني (JO)")</option>
+                <option value="SA">@(isEn ? "Saudi Code (SBC)" : "الكود السعودي (SBC)")</option>
+                <option value="AE">@(isEn ? "UAE Code (AE)" : "الكود الإماراتي (AE)")</option>
+                <option value="EG">@(isEn ? "Egypt Code (EG)" : "الكود المصري (EG)")</option>
+            </select>
+        </div>
+        <textarea id="aiBimPrompt" rows="2"
+                  placeholder="@(isEn ? "e.g., 2-story modern villa, 400m2 on 600m2 land, ribbed slabs, facing south sun..." : "مثال: فيلا مودرن طابقين 400م على أرض 600م، سلابات خرسانية، واجهة جنوبية...")"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"></textarea>
+        <div class="flex items-center justify-between gap-3">
+            <span id="aiBimStatus" class="text-[11px] text-slate-400"></span>
+            <button type="button" onclick="runAiBimGenerator()" id="aiBimRunBtn"
+                    class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-sm">bolt</span>
+                <span>@(isEn ? "Generate 3D & BOQ" : "توليد المجسم والكميات")</span>
+            </button>
+        </div>
+        <div id="aiBimResultBox" class="hidden pt-2 border-t border-slate-800 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-emerald-400 font-bold">
+                <span id="aiCodeBadge"></span>
+                <span id="aiProviderBadge" class="text-[10px] text-slate-400 font-mono"></span>
+            </div>
+            <p id="aiEngSummary" class="text-slate-300 leading-relaxed"></p>
+            <div id="aiBoqList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleAiBimStudio() {
+            const p = document.getElementById('aiBimStudioPanel');
+            if (p) p.classList.toggle('hidden');
+        }
+        async function runAiBimGenerator() {
+            const prompt = (document.getElementById('aiBimPrompt')?.value || '').trim();
+            const countryCode = document.getElementById('aiCountryCode')?.value || 'JO';
+            const statusEl = document.getElementById('aiBimStatus');
+            const btn = document.getElementById('aiBimRunBtn');
+            const box = document.getElementById('aiBimResultBox');
+            if (!prompt) { statusEl.textContent = 'يرجى كتابة وصف المشروع أولاً'; return; }
+            btn.disabled = true;
+            statusEl.textContent = 'جاري التحليل الهندسي وتوليد الـ 3D BIM...';
+            try {
+                const res = await fetch('/Shop/Calculator/AiGenerateBim', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, countryCode, language: '@(isEn ? "en" : "ar")' })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    statusEl.textContent = data.errorMessage || 'تعذر التوليد حالياً';
+                    btn.disabled = false;
+                    return;
+                }
+                statusEl.textContent = '';
+                box.classList.remove('hidden');
+                document.getElementById('aiCodeBadge').textContent = data.buildingCodeName || countryCode;
+                document.getElementById('aiProviderBadge').textContent = data.providerUsed || '';
+                document.getElementById('aiEngSummary').textContent = data.engineeringSummary || '';
+                const listEl = document.getElementById('aiBoqList');
+                listEl.innerHTML = (data.boqItems || []).map(it =>
+                    `<div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+                        <div class="font-bold text-amber-400">${it.material}: <span class="text-white">${it.quantity} ${it.unit}</span></div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${it.codeRationale || ''}</div>
+                    </div>`
+                ).join('');
+                if (data.building?.style && window.BlockoCalculator?.setArchitecturalStyle) {
+                    window.BlockoCalculator.setArchitecturalStyle(data.building.style);
+                }
+            } catch (e) {
+                statusEl.textContent = 'حدث خطأ في الاتصال';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
 
     <!-- 2. Typology Switcher (Architectural Geometries & Shapes) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">

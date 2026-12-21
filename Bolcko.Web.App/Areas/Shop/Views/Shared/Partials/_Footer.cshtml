@@ -168,8 +168,17 @@
     
     <!-- Bottom Bar (Shared) -->
     <div class="border-t border-white/5 w-full py-5 bg-[#090C12]">
-        <div class="max-w-7xl mx-auto px-6 text-center">
-            <p class="text-slate-500 text-xs">© @DateTime.Now.Year BLOCKO. @SharedLocalizer["AllRightsReserved"]</p>
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-start">
+            <p class="text-slate-500 text-xs">
+                © @DateTime.Now.Year <strong class="text-slate-300">BLOCKO</strong> — Construction-Tech Platform (Amman, Jordan). @SharedLocalizer["AllRightsReserved"]
+            </p>
+            <div class="flex items-center gap-4 text-xs text-slate-400">
+                <a href="tel:+962785309357" dir="ltr" class="hover:text-[#E8A020] transition-colors">+962 78 530 9357</a>
+                <span>•</span>
+                <a href="https://www.linkedin.com/company/block-o" target="_blank" rel="noopener" class="hover:text-[#E8A020] transition-colors">BLOCKO LinkedIn</a>
+                <span>•</span>
+                <a href="https://www.linkedin.com/in/hamza-alahmad/" target="_blank" rel="noopener" class="hover:text-[#E8A020] transition-colors">Founder</a>
+            </div>
         </div>
     </div>
 </footer>

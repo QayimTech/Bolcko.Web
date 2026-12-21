@@ -27,6 +27,8 @@ try
     Log.Information("Starting Bolcko.Web application...");
 
     var builder = WebApplication.CreateBuilder(args);
+    builder.Services.AddHttpClient();
+    builder.Services.AddScoped<Blocko.Services.AI.IAiConstructionService, Blocko.Services.AI.AiConstructionService>();
 
     // =========================================================================
     // STEP 1: Configure Logging
