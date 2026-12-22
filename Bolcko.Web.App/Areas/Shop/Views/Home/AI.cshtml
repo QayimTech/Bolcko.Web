@@ -60,8 +60,8 @@
                     </div>
                     <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
                         @(isArabic
-                            ? "تعتمد منصة BLOCKO على نماذج ذكاء اصطناعي لفهم وصف المشاريع الإنشائية باللغتين العربية والإنجليزية، وتطبيق الكودات الهندسية (مثل الكود الأردني JO_CODE والكود السعودي SBC) لاستخراج جداول الكميات (حديد، خرسانة، إسمنت، طوب) ومعاينة المبنى ثلاثي الأبعاد في المتصفح."
-                            : "BLOCKO uses AI models to parse Arabic and English project specifications, apply regional building codes (Jordanian & GCC codes), output itemized BOQs, and render interactive 3D BIM previews.")
+                            ? "تعتمد منصة BLOCKO في الإنتاج على نماذج Google Gemini (عبر Gemini API) ونماذج OpenRouter اللغوية إلى جانب محرك القواعد الهندسي المحلي (BLOCKO-Local-BIM-Engine) على خوادم AWS ECS (.NET 8) لفهم المواصفات بالعربية والإنجليزية، وتطبيق الكود الأردني (JO_CODE) والسعودي (SBC)، وإصدار جداول الكميات ومعاينة المبنى ثلاثي الأبعاد عبر Three.js/WebGL."
+                            : "In production, BLOCKO runs Google Gemini (via Gemini API) and OpenRouter LLM models alongside our deterministic rules engine (BLOCKO-Local-BIM-Engine) on AWS ECS (.NET 8) to parse Arabic/English specs, apply regional building codes (JO_CODE & SBC), output itemized BOQs, and render interactive 3D BIM previews via Three.js/WebGL.")
                     </p>
                     <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-medium text-[#475569]">
                         <span class="px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">AI BOQ &amp; Costing</span>

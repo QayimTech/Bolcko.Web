@@ -21,10 +21,10 @@ namespace Bolcko.Web.App.Areas.Shop.Models
         public double Latitude { get; set; } = 31.8756;
         public double Longitude { get; set; } = 35.9861;
 
-        public double Rating { get; set; } = 4.95;
-        public int ReviewCount { get; set; } = 342;
-        public int CompletedOrders { get; set; } = 1420;
-        public double OnTimeDeliveryRate { get; set; } = 99.4;
+        public double Rating { get; set; } = 0;
+        public int ReviewCount { get; set; } = 0;
+        public int CompletedOrders { get; set; } = 0;
+        public double OnTimeDeliveryRate { get; set; } = 0;
         
         public bool IsGoldSupplier { get; set; } = true;
         public bool IsFactoryDirect { get; set; } = true;

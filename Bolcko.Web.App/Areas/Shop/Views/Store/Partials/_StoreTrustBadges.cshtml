@@ -1,6 +1,8 @@
 @model Bolcko.Web.App.Areas.Shop.Models.VendorShowroomViewModel
 
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+    @if (Model.CompletedOrders > 0)
+    {
     <!-- Rating -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
@@ -36,6 +38,7 @@
             <span class="text-[11px] text-slate-400">تفريغ فوري في موقع العمل</span>
         </div>
     </div>
+    }
 
     <!-- Commercial Registry & Tax Compliance -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
