@@ -4,7 +4,7 @@
 @{
     var isAr = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
     ViewData["Title"] = SharedLocalizer["TermsOfService"];
-    var lastUpdatedText = isAr ? "آخر تحديث: 27 أغسطس 2026" : "Last Updated: August 27, 2026";
+    var lastUpdatedText = isAr ? "آخر تحديث: 22 ديسمبر 2026" : "Last Updated: December 22, 2026";
 
     // Clean content if full document was pasted in settings
     string rawContent = (ViewBag.Content as string) ?? "";
