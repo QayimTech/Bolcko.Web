@@ -1,0 +1,25 @@
+@{
+    var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    var icon = ViewData["EmptyIcon"]?.ToString() ?? "inventory_2";
+    var title = ViewData["EmptyTitle"]?.ToString() ?? (isArabic ? "لا توجد عناصر حالياً" : "No items found");
+    var subtitle = ViewData["EmptySubtitle"]?.ToString() ?? (isArabic ? "تصفح كتالوج مواد البناء أو استخدم حاسبة الكميات الذكية." : "Browse our construction catalog or use the smart BOQ calculator.");
+    var ctaText = ViewData["EmptyCtaText"]?.ToString() ?? (isArabic ? "تصفح الكتالوج" : "Browse Catalog");
+    var ctaHref = ViewData["EmptyCtaHref"]?.ToString() ?? "/Shop/Category";
+}
+<div class="bg-white border border-slate-200 rounded-2xl p-10 sm:p-14 text-center max-w-xl mx-auto shadow-sm" dir="@(isArabic ? "rtl" : "ltr")">
+    <div class="w-14 h-14 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center mx-auto mb-4 text-[#0F172A]">
+        <span class="material-symbols-outlined text-2xl text-[#E8A020]">@icon</span>
+    </div>
+    <h2 class="text-lg font-bold text-[#0F172A]">@title</h2>
+    <p class="text-sm text-[#64748B] mt-2 leading-relaxed">@subtitle</p>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="@ctaHref" class="h-10 px-5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold inline-flex items-center gap-2 transition">
+            <span>@ctaText</span>
+            <span class="material-symbols-outlined text-[15px] rtl:rotate-180">arrow_forward</span>
+        </a>
+        <a href="/calculator" class="h-10 px-5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold inline-flex items-center gap-2 transition">
+            <span class="material-symbols-outlined text-[15px] text-[#E8A020]">calculate</span>
+            <span>@(isArabic ? "حاسبة الكميات" : "BOQ Calculator")</span>
+        </a>
+    </div>
+</div>

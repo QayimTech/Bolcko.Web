@@ -65,7 +65,7 @@
                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
                         @(isEn ? "Estimated Combined Construction & Facades Cost" : "التكلفة الإجمالية التقديرية (عظم + واجهات وديكورات)")
                     </span>
-                    <span id="savingsBadge" class="@(Model.PotentialSavingsJod > 0 ? "inline-flex" : "hidden") items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span id="savingsBadge" class="@(Model.PotentialSavingsJod > 0 ? "inline-flex" : "hidden") items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8A020] text-[#0F172A]/20 text-emerald-300 border border-white/15">
                         <span class="material-symbols-outlined text-xs">savings</span>
                         <span id="savingsBadgeText">@(isEn ? $"Saved {Model.PotentialSavingsJod:N0} JOD" : $"وفرت {Model.PotentialSavingsJod:N0} د.أ")</span>
                     </span>
@@ -75,7 +75,7 @@
                     <span class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white font-mono" id="grandTotalCost">
                         @Model.GrandTotalCostJod.ToString("N0")
                     </span>
-                    <span class="text-base sm:text-lg font-bold text-emerald-400">
+                    <span class="text-base sm:text-lg font-bold text-[#E8A020]">
                         @(isEn ? "JOD" : "دينار أردني")
                     </span>
                 </div>
@@ -83,7 +83,7 @@
                 <!-- Sub-totals: Skeleton vs Stone -->
                 <div class="flex flex-wrap items-center gap-2 sm:gap-4 mt-3 pt-3 border-t border-slate-800 text-xs">
                     <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#E8A020]"></span>
                         <span class="text-slate-400">@(isEn ? "Skeleton Cost:" : "تكلفة العظم:")</span>
                         <strong class="text-white font-mono" id="totalSkeletonCost">@Model.TotalSkeletonCostJod.ToString("N0") @(isEn ? "JOD" : "د.أ")</strong>
                     </div>
@@ -96,35 +96,35 @@
                     <span class="text-slate-700">•</span>
                     <div class="flex items-center gap-1.5">
                         <span class="text-slate-400">@(isEn ? "Avg m²:" : "متوسط المتر:")</span>
-                        <strong class="text-emerald-400 font-mono" id="summaryCostPerM2">@Model.CostPerSquareMeterJod @(isEn ? "JOD/m²" : "د.أ/م²")</strong>
+                        <strong class="text-[#E8A020] font-mono" id="summaryCostPerM2">@Model.CostPerSquareMeterJod @(isEn ? "JOD/m²" : "د.أ/م²")</strong>
                     </div>
                 </div>
             </div>
 
             <!-- Action Buttons -->
-            <div class="action-buttons-group flex flex-col sm:flex-row lg:flex-col gap-2 flex-shrink-0">
+            <div class="action-buttons-group flex flex-wrap items-center gap-2.5 w-full">
                 <button type="button" onclick="BlockoCalculator.sendToQuote()" 
-                        class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+                        class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-[#0F172A] font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <span class="material-symbols-outlined text-base">request_quote</span>
                     <span>@(isEn ? "Request Official Quote & Supply" : "طلب تسعيرة وتوريد رسمي")</span>
                 </button>
 
                 <button type="button" onclick="BlockoCalculator.sendToFinancingWizard()" 
-                        class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-900 font-black text-xs transition-all flex items-center justify-center gap-1.5 shadow-md border border-amber-400/40 cursor-pointer">
+                        class="px-4 py-2.5 rounded-lg bg-[#E8A020] hover:bg-amber-400 text-[#0F172A] font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <span class="material-symbols-outlined text-base">real_estate_agent</span>
-                    <span>@(isEn ? "Open Murabaha Tender Wizard" : "تحويل الحسبة إلى عطاء تمويل مرابحة للمستثمرين")</span>
+                    <span>@(isEn ? "Open Murabaha Tender Wizard" : "تحويل الحسبة إلى عطاء تمويل مرابحة")</span>
                 </button>
 
                 <button type="button" onclick="BlockoCalculator.openMurabahaModal()" 
-                        class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm border border-slate-700 cursor-pointer">
-                    <span class="material-symbols-outlined text-base text-sky-400">account_balance</span>
+                        class="px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border border-white/15 cursor-pointer">
+                    <span class="material-symbols-outlined text-base text-[#E8A020]">account_balance</span>
                     <span>@(isEn ? "Quick 1-Click Murabaha" : "طرح تمويل سريع بنقرة واحدة")</span>
                 </button>
 
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="BlockoCalculator.shareWhatsApp()" 
                             class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors flex items-center justify-center gap-1 cursor-pointer">
-                        <span class="material-symbols-outlined text-sm text-emerald-400">share</span>
+                        <span class="material-symbols-outlined text-sm text-[#E8A020]">share</span>
                         <span>@(isEn ? "Share" : "مشاركة")</span>
                     </button>
                     <button type="button" onclick="BlockoCalculator.triggerPrintReport()" 
@@ -145,10 +145,10 @@
                 </span>
             </div>
             <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex gap-0.5 p-0.5 border border-slate-700/60">
-                <div id="barSteel" class="bg-indigo-500 rounded-full transition-all duration-300" style="width: 20%" title="@(isEn ? "Steel Rebar" : "حديد التسليح")"></div>
+                <div id="barSteel" class="bg-[#F8FAFC]0 rounded-full transition-all duration-300" style="width: 20%" title="@(isEn ? "Steel Rebar" : "حديد التسليح")"></div>
                 <div id="barConcrete" class="bg-blue-500 rounded-full transition-all duration-300" style="width: 16%" title="@(isEn ? "Ready-Mix Concrete" : "خرسانة جاهزة")"></div>
                 <div id="barStone" class="bg-amber-500 rounded-full transition-all duration-300" style="width: 25%" title="@(isEn ? "Stone Facades & Decor" : "الحجر والواجهات")"></div>
-                <div id="barLabor" class="bg-purple-500 rounded-full transition-all duration-300" style="width: 25%" title="@(isEn ? "Labor & Workmanship" : "أجور المقاولة والعمالة")"></div>
+                <div id="barLabor" class="bg-[#64748B] rounded-full transition-all duration-300" style="width: 25%" title="@(isEn ? "Labor & Workmanship" : "أجور المقاولة والعمالة")"></div>
                 <div id="barBlocks" class="bg-rose-500 rounded-full transition-all duration-300" style="width: 7%" title="@(isEn ? "Masonry Blocks" : "طوب")"></div>
                 <div id="barCement" class="bg-amber-600 rounded-full transition-all duration-300" style="width: 4%" title="@(isEn ? "Cement" : "إسمنت")"></div>
                 <div id="barSand" class="bg-teal-500 rounded-full transition-all duration-300" style="width: 3%" title="@(isEn ? "Sand & Aggregate" : "رمل وحصمة")"></div>
@@ -157,7 +157,7 @@
 
         <!-- Escrow Trust Ribbon -->
         <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2 text-emerald-400 font-semibold">
+            <div class="flex items-center gap-2 text-[#E8A020] font-semibold">
                 <span class="material-symbols-outlined text-base">verified_user</span>
                 <span>@(isEn ? "BLOCKO Escrow Protection: Payments locked securely until stone inspection on site." : "حماية بلكو وحساب الضمان: لا تُسلّم الدفعات للمورد إلا بعد استلام الحجر ومطابقته للعينة المعتمدة.")</span>
             </div>

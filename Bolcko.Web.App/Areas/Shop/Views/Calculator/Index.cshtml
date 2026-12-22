@@ -78,29 +78,30 @@
 <!-- 1. Hero & Quick Project Presets -->
 <partial name="Partials/_CalculatorHero" />
 
-<!-- 2. Main Interactive Workspace -->
-<div class="calculator-main-wrapper max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 no-print">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- 2. Main Interactive CAD Workspace -->
+<div class="bg-[#F8FAFC] min-h-screen border-t border-[#E2E8F0]">
+<div class="calculator-main-wrapper max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 no-print">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Left Column: Tabs & Inputs (Skeleton + Stone + Finishes) -->
-        <div id="calcFormContainer" class="lg:col-span-5 space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Start Column: Sticky CAD Control Panel (5 cols) -->
+        <div id="calcFormContainer" class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+            <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
                 
-                <!-- Tab Navigation Header -->
-                <div class="flex border-b border-slate-200 bg-slate-50/80 p-1.5 gap-1">
+                <!-- Segmented Tab Navigation Header -->
+                <div class="flex border-b border-[#E2E8F0] bg-[#F1F5F9] p-1.5 gap-1">
                     <button type="button" onclick="BlockoCalculator.switchCalcTab('skeleton')" id="tab-btn-skeleton"
-                            class="calc-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm border border-slate-200/80 cursor-pointer">
-                        <span class="material-symbols-outlined text-base text-indigo-600">foundation</span>
+                            class="calc-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-[#0F172A] shadow-sm border border-[#E2E8F0] cursor-pointer">
+                        <span class="material-symbols-outlined text-base text-[#E8A020]">foundation</span>
                         <span>@(isEn ? "Skeleton & Steel" : "الهيكل والحديد")</span>
                     </button>
                     <button type="button" onclick="BlockoCalculator.switchCalcTab('stone')" id="tab-btn-stone"
-                            class="calc-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer">
-                        <span class="material-symbols-outlined text-base text-amber-600">domain</span>
+                            class="calc-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-[#475569] hover:text-[#0F172A] hover:bg-white/60 cursor-pointer">
+                        <span class="material-symbols-outlined text-base text-[#E8A020]">domain</span>
                         <span>@(isEn ? "Stone & Facades" : "الحجر والواجهات")</span>
                     </button>
                     <button type="button" onclick="BlockoCalculator.switchCalcTab('finishes')" id="tab-btn-finishes"
-                            class="calc-tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer">
-                        <span class="material-symbols-outlined text-base text-teal-600">format_paint</span>
+                            class="calc-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-[#475569] hover:text-[#0F172A] hover:bg-white/60 cursor-pointer">
+                        <span class="material-symbols-outlined text-base text-[#E8A020]">format_paint</span>
                         <span>@(isEn ? "Finishes & MEP" : "تشطيبات وعوازل")</span>
                     </button>
                 </div>

@@ -47,10 +47,63 @@ public class AiConstructionService : IAiConstructionService
             if (res.Success) return res;
         }
 
+        return BuildLocalFallbackResponse(request);
+    }
+
+    private static AiBimResponse BuildLocalFallbackResponse(AiDesignRequest req)
+    {
+        var p = req.Prompt ?? "";
+        var areaMatch = System.Text.RegularExpressions.Regex.Match(p, @"(\d{2,4})\s*(?:m2|m²|متر|م2)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var area = areaMatch.Success && int.TryParse(areaMatch.Groups[1].Value, out var a) ? Math.Clamp(a, 50, 2000) : 350;
+        var floors = p.Contains("طابق واحد") || p.Contains("1 floor") ? 1
+                   : p.Contains("طابقين") || p.Contains("2 floors") ? 2
+                   : System.Text.RegularExpressions.Regex.Match(p, @"(\d+)\s*(?:طوابق|طابق|floors?|stor(?:y|ies))", System.Text.RegularExpressions.RegexOptions.IgnoreCase) is { Success: true } fm && int.TryParse(fm.Groups[1].Value, out var f) ? Math.Clamp(f, 1, 6)
+                   : 2;
+        var style = p.Contains("حرف L", StringComparison.OrdinalIgnoreCase) || p.Contains("فناء") || p.Contains("l-shape", StringComparison.OrdinalIgnoreCase) ? "l_shape"
+                  : p.Contains("عمارة") || p.Contains("متعددة") || p.Contains("apartment", StringComparison.OrdinalIgnoreCase) ? "apartment"
+                  : p.Contains("modern", StringComparison.OrdinalIgnoreCase) || p.Contains("مودرن") || p.Contains("flat", StringComparison.OrdinalIgnoreCase) ? "modern"
+                  : "classic";
+        var slab = p.Contains("flat", StringComparison.OrdinalIgnoreCase) || p.Contains("فلات") ? "FlatSlab" : "RibbedSlab";
+
+        var side = Math.Round(Math.Sqrt(area), 1);
+        var hasGarden = p.Contains("حديقة") || p.Contains("garden", StringComparison.OrdinalIgnoreCase);
+        var hasPool = p.Contains("مسبح") || p.Contains("pool", StringComparison.OrdinalIgnoreCase);
+        var hasTrees = p.Contains("شجر") || p.Contains("أشجار") || p.Contains("tree", StringComparison.OrdinalIgnoreCase);
+        var hasFence = p.Contains("سور") || p.Contains("fence", StringComparison.OrdinalIgnoreCase) || p.Contains("wall", StringComparison.OrdinalIgnoreCase);
+
+        var components = new List<AiSceneComponentDto>();
+        if (hasGarden) components.Add(new AiSceneComponentDto { Type = "garden", PosX = 0, PosY = 0.02, PosZ = 7.5, Width = 14, Depth = 6, Height = 0.08, ColorHex = "#4ade80" });
+        if (hasPool) components.Add(new AiSceneComponentDto { Type = "pool", PosX = 5.5, PosY = 0.05, PosZ = 7.5, Width = 5, Depth = 3.2, Height = 0.25, ColorHex = "#38bdf8" });
+        if (hasTrees)
+        {
+            components.Add(new AiSceneComponentDto { Type = "tree", PosX = -6.5, PosY = 0, PosZ = 8.5, Width = 1.4, Depth = 1.4, Height = 3.2, ColorHex = "#16a34a" });
+            components.Add(new AiSceneComponentDto { Type = "tree", PosX = -4.2, PosY = 0, PosZ = 9.2, Width = 1.2, Depth = 1.2, Height = 2.8, ColorHex = "#15803d" });
+        }
+        if (hasFence) components.Add(new AiSceneComponentDto { Type = "fence", PosX = 0, PosY = 0, PosZ = 0, Width = 22, Depth = 24, Height = 1.8, ColorHex = "#cbd5e1" });
+
         return new AiBimResponse
         {
-            Success = false,
-            ErrorMessage = "AI API key is not configured or providers are temporarily unavailable."
+            Success = true,
+            ProviderUsed = "BLOCKO-Local-BIM-Engine",
+            BuildingCodeName = req.CountryCode ?? "JO_CODE",
+            EngineeringSummary = $"Generated {floors}-floor {style} structure ({area} m²/floor, {slab}) per {req.CountryCode ?? "JO_CODE"}.",
+            Site = new BimSiteSpec
+            {
+                HasGarden = hasGarden,
+                HasPool = hasPool,
+                HasTrees = hasTrees,
+                HasFence = hasFence
+            },
+            SceneComponents = components,
+            Building = new BimBuildingSpec
+            {
+                Style = style,
+                WidthMeters = side,
+                DepthMeters = side,
+                Floors = floors,
+                SlabSystem = slab == "FlatSlab" ? "Flat" : "Ribbed",
+                SlabThicknessMeters = 0.25
+            }
         };
     }
 
@@ -59,13 +112,17 @@ public class AiConstructionService : IAiConstructionService
         return $$"""
         You are BLOCKO AI Civil & Architectural Engineer.
         Given a user's building description (in Arabic or English) and target country ({{req.CountryCode}}),
-        apply the official building code for that country (e.g. Jordanian Building Code for JO, Saudi Building Code SBC for SA, UAE Code for AE, etc.)
+        apply the official building code for that country (e.g. Jordanian Building Code for JO, Saudi Building Code SBC for SA, UAE Code for AE, etc.).
+        If the user does not explicitly mention a building code or country in their prompt, strictly default to the Jordanian Building Code (JO_CODE) as the standard.
         and return ONLY a valid JSON object matching this exact schema (no markdown fences):
         {
           "buildingCodeName": "string",
           "engineeringSummary": "string (in {{req.Language}})",
           "site": { "landWidthMeters": 25, "landDepthMeters": 30, "sunAzimuthDegrees": 135, "windDirection": "NW" },
           "building": { "style": "modern|classic|l_shape|apartment", "widthMeters": 16, "depthMeters": 18, "floors": 2, "floorHeightMeters": 3.2, "slabSystem": "Ribbed|Solid|Flat", "slabThicknessMeters": 0.25 },
+          "sceneComponents": [
+            { "type": "garden|pool|tree|fence", "posX": 0, "posY": 0, "posZ": 7.5, "width": 12, "depth": 6, "height": 1.8, "colorHex": "#4ade80" }
+          ],
           "boqItems": [
             { "material": "string", "quantity": "string", "unit": "string", "codeRationale": "string (explain formula/code)" }
           ]
@@ -109,7 +166,7 @@ public class AiConstructionService : IAiConstructionService
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
             var payload = new
             {
-                model = "deepseek/deepseek-chat:free",
+                model = "openrouter/free",
                 messages = new[]
                 {
                     new { role = "system", content = systemPrompt },

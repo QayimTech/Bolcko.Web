@@ -115,7 +115,7 @@
         <!-- Header -->
         <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+                <span class="w-8 h-8 rounded-xl bg-[#E8A020] text-[#0F172A] text-white flex items-center justify-center font-bold">
                     <span class="material-symbols-outlined text-lg">qr_code_2</span>
                 </span>
                 <div>
@@ -131,9 +131,9 @@
         <!-- Form Content -->
         <div id="showroomPassFormContent" class="p-6 space-y-4">
             
-            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs leading-relaxed">
+            <div class="p-3 rounded-xl bg-[#F8FAFC] border border-indigo-200 text-[#0F172A] text-xs leading-relaxed">
                 <p class="font-bold mb-1 flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-indigo-600 text-base">verified</span>
+                    <span class="material-symbols-outlined text-[#E8A020] text-base">verified</span>
                     <span>@(isEn ? "Why use a BLOCKO Pass?" : "لماذا يُنصح باستخدام تذكرة المعاينة؟")</span>
                 </p>
                 <p class="text-[11px] text-indigo-900">
@@ -178,7 +178,7 @@
             <!-- Actions -->
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onclick="BlockoCalculator.closeShowroomPassModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">@(isEn ? "Cancel" : "إلغاء")</button>
-                <button type="button" id="submitPassBtn" onclick="BlockoCalculator.submitShowroomPass()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button type="button" id="submitPassBtn" onclick="BlockoCalculator.submitShowroomPass()" class="px-5 py-2.5 rounded-xl bg-[#E8A020] text-[#0F172A] hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
                     <span class="material-symbols-outlined text-sm">confirmation_number</span>
                     <span>@(isEn ? "Generate Escrow Pass" : "إصدار التذكرة المشفرة")</span>
                 </button>
@@ -195,7 +195,7 @@
                     <div class="flex items-center gap-2">
                         <span class="text-amber-400 font-extrabold text-sm tracking-wider">BLOCKO ESCROW PASS</span>
                     </div>
-                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">VERIFIED VENDOR PASS</span>
+                    <span class="px-2 py-0.5 rounded bg-[#E8A020] text-[#0F172A]/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">VERIFIED VENDOR PASS</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-3 items-center">
@@ -214,7 +214,7 @@
                         </div>
                         <div>
                             <span class="text-[10px] text-slate-400 block">تاريخ المعاينة</span>
-                            <span class="font-mono text-xs text-indigo-300" id="passResultDateDisplay">--</span>
+                            <span class="font-mono text-xs text-slate-300" id="passResultDateDisplay">--</span>
                         </div>
                     </div>
 
@@ -262,7 +262,7 @@
                     <span class="material-symbols-outlined text-sm">print</span>
                     <span>@(isEn ? "Print Voucher" : "طباعة التذكرة")</span>
                 </button>
-                <button type="button" onclick="BlockoCalculator.closeShowroomPassModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">@(isEn ? "Close" : "إغلاق")</button>
+                <button type="button" onclick="BlockoCalculator.closeShowroomPassModal()" class="px-5 py-2 rounded-xl bg-[#E8A020] text-[#0F172A] hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">@(isEn ? "Close" : "إغلاق")</button>
             </div>
 
         </div>
@@ -306,7 +306,7 @@
             <div class="p-4 rounded-xl bg-slate-900 text-white border border-slate-800 flex items-center justify-between">
                 <div>
                     <span class="text-[10px] text-slate-400 block uppercase font-mono">قيمة العطاء المطلوب تمويله</span>
-                    <span class="text-2xl font-bold font-mono text-emerald-400" id="murabahaBoqTotal">--</span>
+                    <span class="text-2xl font-bold font-mono text-[#E8A020]" id="murabahaBoqTotal">--</span>
                     <span class="text-xs text-slate-300 ms-1">د.أ</span>
                 </div>
                 <div class="text-end">

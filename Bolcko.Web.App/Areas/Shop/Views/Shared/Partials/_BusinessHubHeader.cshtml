@@ -1,0 +1,17 @@
+@{
+    var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+    var pageTitle = ViewData["BreadcrumbTitle"]?.ToString() ?? (isArabic ? "بوابات الأعمال" : "Business Hub");
+}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-[#64748B]">
+        <a href="/" class="hover:text-[#0F172A] transition">@(isArabic ? "الرئيسية" : "Home")</a>
+        <span class="material-symbols-outlined text-[14px] rtl:rotate-180">chevron_right</span>
+        <span class="text-[#475569]">@(isArabic ? "بوابات الأعمال" : "Business Hub")</span>
+        <span class="material-symbols-outlined text-[14px] rtl:rotate-180">chevron_right</span>
+        <span class="font-semibold text-[#0F172A]">@pageTitle</span>
+    </nav>
+    <button type="button" onclick="if(history.length>1){history.back()}else{location.href='/'}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition shrink-0">
+        <span class="material-symbols-outlined text-[15px] rtl:rotate-180">arrow_back</span>
+        <span>@(isArabic ? "رجوع" : "Back")</span>
+    </button>
+</div>

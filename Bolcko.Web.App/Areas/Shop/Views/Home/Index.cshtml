@@ -4,49 +4,12 @@
     var featuredProducts = (ViewData["FeaturedProducts"] ?? ViewBag.FeaturedProducts) as IEnumerable<Bolcko.Domain.Entities.Product.DTOs.ProductDto> ?? Enumerable.Empty<Bolcko.Domain.Entities.Product.DTOs.ProductDto>();
 }
 
-<main class="bg-[#faf8ff] text-[#161b28] w-full overflow-hidden">
-    <!-- Hero Section -->
-    <section class="relative bg-[#0D111A] text-white flex items-center overflow-hidden py-10 md:py-14">
-        <!-- Glowing background decoration (RTL aware & bounds safe) -->
-        <div class="absolute top-0 end-0 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] bg-[#E8A020]/10 rounded-full blur-[120px] pointer-events-none"></div>
-        <div class="absolute bottom-0 start-0 w-[200px] sm:w-[300px] h-[200px] sm:h-[300px] bg-blue-500/10 rounded-full blur-[100px] pointer-events-none"></div>
-        
+<main class="bg-[#F8FAFC] text-[#0F172A] w-full overflow-hidden">
+    <!-- 1. Product-Led Light Architectural SaaS Hero -->
+    <partial name="~/Areas/Shop/Views/Home/Partials/_HeroProductShowcase.cshtml" />
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
-            <div class="flex flex-col gap-6 md:gap-8 text-start">
-                <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E8A020] bg-[#E8A020]/10 px-3.5 py-1.5 rounded-full w-max">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#E8A020] animate-pulse"></span>
-                    @SharedLocalizer["HomeHeroBadge"]
-                </span>
-                <h1 class="font-headline-xl text-white leading-tight text-2xl sm:text-4xl md:text-5xl">@(ViewBag.HomeHeroTitle ?? SharedLocalizer["HomeHeroTitle"].Value)</h1>
-                <p class="font-body-lg text-slate-300 max-w-lg leading-relaxed text-sm sm:text-base">@(ViewBag.HomeHeroDesc ?? SharedLocalizer["HomeHeroDesc"].Value)</p>
-                
-                <div class="flex flex-col sm:flex-row flex-wrap gap-3 justify-start">
-                    <a href="@Url.Action("Index", "Category")" 
-                       class="bg-[#E8A020] hover:bg-[#ffb94c] text-[#151B26] font-bold px-6 md:px-8 py-3.5 rounded-2xl shadow-[0_8px_25px_rgba(232,160,32,0.2)] transition-all duration-300 transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 text-center text-sm">
-                        <span>@SharedLocalizer["BrowseProducts"]</span>
-                        <span class="material-symbols-outlined text-base rtl:-scale-x-100">arrow_forward</span>
-                    </a>
-                    <a href="@Url.Action("Request", "Quote", new { area = "Shop" })" 
-                       class="bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold px-6 md:px-8 py-3.5 rounded-2xl transition-all duration-300 transform hover:-translate-y-0.5 active:scale-95 text-center text-sm">
-                        @SharedLocalizer["RequestQuote"]
-                    </a>
-                </div>
-            </div>
-            
-            <div class="hidden md:flex items-center justify-center">
-                <!-- Premium Glassmorphic Feature Card with Hero Image -->
-                <div class="bg-white/5 backdrop-blur-md border border-white/10 p-8 rounded-3xl flex flex-col gap-4 max-w-sm text-start shadow-2xl relative">
-                    <div class="absolute -top-3 -end-3 w-12 h-12 bg-[#E8A020] rounded-2xl flex items-center justify-center text-[#151B26] shadow-lg">
-                        <span class="material-symbols-outlined font-bold">local_shipping</span>
-                    </div>
-                    <span class="text-[#E8A020] font-bold uppercase text-xs tracking-wider pt-2">@SharedLocalizer["ShippingBadge"]</span>
-                    <h3 class="font-headline-md text-white">@SharedLocalizer["ShippingTitle"]</h3>
-                    <p class="text-sm text-slate-300 leading-relaxed">@SharedLocalizer["ShippingDesc"]</p>
-                </div>
-            </div>
-        </div>
-    </section>
+    <!-- 2. Asymmetric SaaS Bento Grid Ecosystem -->
+    <partial name="~/Areas/Shop/Views/Home/Partials/_BentoEcosystem.cshtml" />
 
     <!-- Categories Section -->
     <section class="py-10 md:py-14 max-w-7xl mx-auto px-4 sm:px-6">
@@ -62,7 +25,7 @@
             </a>
         </div>
         
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
             @foreach (var cat in categories)
             {
                 <a href="@Url.Action("Index", "Category", new { area = "Shop", id = cat.Id })" 
@@ -76,7 +39,7 @@
                     
                     <div class="relative flex flex-col items-center justify-between w-full min-w-0 flex-grow">
                         <h3 class="font-bold text-slate-800 text-xs sm:text-sm group-hover:text-[#E8A020] transition-colors duration-300 line-clamp-2 w-full px-1 min-h-[2.5rem] flex items-center justify-center leading-snug" title="@cat.Name">@cat.Name</h3>
-                        <span class="text-[9px] sm:text-[11px] text-slate-500 font-medium mt-2 bg-slate-100 px-2.5 py-1 rounded-lg group-hover:bg-[#E8A020]/10 group-hover:text-[#d18f1c] transition-colors whitespace-nowrap max-w-full">@string.Format(SharedLocalizer["ProductsAvailableForOrder"].Value, cat.ProductCount)</span>
+                        <span class="text-[11px] text-[#475569] font-semibold mt-2 bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-0.5 rounded-full tabular-nums">@cat.ProductCount @(System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar") ? "منتج" : "items")</span>
                     </div>
                 </a>
             }
@@ -101,7 +64,7 @@
                 </div>
             </div>
             
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 @foreach (var product in featuredProducts)
                 {
                     <partial name="Partials/_ProductCard" model="product" />
@@ -217,8 +180,8 @@
         <div class="max-w-7xl mx-auto">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                 <div>
-                    <span class="inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 text-green-500 font-bold text-xs uppercase tracking-wider rounded-full mb-3">
-                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] font-bold text-xs uppercase tracking-wider rounded-full mb-3">
+                        <span class="w-1.5 h-1.5 bg-[#065F46] rounded-sm"></span>
                         @SharedLocalizer["LiveUpdated"]
                     </span>
                     <h2 class="font-headline-lg text-on-surface font-black">@SharedLocalizer["LocalMarketPrices"]</h2>

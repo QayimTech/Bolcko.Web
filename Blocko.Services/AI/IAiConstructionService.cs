@@ -26,6 +26,19 @@ public class AiBimResponse
     public BimSiteSpec Site { get; set; } = new();
     public BimBuildingSpec Building { get; set; } = new();
     public List<AiBoqItem> BoqItems { get; set; } = new();
+    public List<AiSceneComponentDto> SceneComponents { get; set; } = new();
+}
+
+public class AiSceneComponentDto
+{
+    public string Type { get; set; } = string.Empty; // garden, pool, tree, fence
+    public double PosX { get; set; }
+    public double PosY { get; set; }
+    public double PosZ { get; set; }
+    public double Width { get; set; }
+    public double Depth { get; set; }
+    public double Height { get; set; }
+    public string ColorHex { get; set; } = "#22c55e";
 }
 
 public class BimSiteSpec
@@ -34,6 +47,10 @@ public class BimSiteSpec
     public double LandDepthMeters { get; set; } = 30;
     public double SunAzimuthDegrees { get; set; } = 135;
     public string WindDirection { get; set; } = "NW";
+    public bool HasGarden { get; set; }
+    public bool HasPool { get; set; }
+    public bool HasTrees { get; set; }
+    public bool HasFence { get; set; }
 }
 
 public class BimBuildingSpec

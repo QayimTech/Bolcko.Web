@@ -1274,6 +1274,70 @@ class ThreeEngine3D {
         }
     }
 
+    renderAiSceneComponents(components) {
+        if (!this.scene) return;
+        if (this.aiSiteGroup) {
+            this.scene.remove(this.aiSiteGroup);
+        }
+        this.aiSiteGroup = new THREE.Group();
+        if (!Array.isArray(components) || components.length === 0) {
+            this.scene.add(this.aiSiteGroup);
+            return;
+        }
+
+        const matGrass = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.9 });
+        const matStoneRim = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
+        const matWater = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85 });
+        const matTrunk = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const matFence = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.75 });
+
+        components.forEach(c => {
+            const type = (c.type || '').toLowerCase();
+            const x = Number(c.posX) || 0, y = Number(c.posY) || 0, z = Number(c.posZ) || 0;
+            const w = Number(c.width) || 4, d = Number(c.depth) || 4, h = Number(c.height) || 1;
+
+            if (type === 'garden') {
+                const lawn = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), matGrass);
+                lawn.position.set(x, 0.04, z);
+                lawn.receiveShadow = true;
+                this.aiSiteGroup.add(lawn);
+            } else if (type === 'pool') {
+                const rim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 0.18, d + 0.5), matStoneRim);
+                rim.position.set(x, 0.09, z);
+                this.aiSiteGroup.add(rim);
+                const water = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), matWater);
+                water.position.set(x, 0.11, z);
+                this.aiSiteGroup.add(water);
+            } else if (type === 'tree') {
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, h * 0.45, 10), matTrunk);
+                trunk.position.set(x, h * 0.225, z);
+                this.aiSiteGroup.add(trunk);
+                const matLeaves = new THREE.MeshStandardMaterial({ color: c.colorHex || '#16a34a', roughness: 0.8 });
+                const crown1 = new THREE.Mesh(new THREE.SphereGeometry(w * 0.65, 14, 14), matLeaves);
+                crown1.position.set(x, h * 0.65, z);
+                this.aiSiteGroup.add(crown1);
+                const crown2 = new THREE.Mesh(new THREE.SphereGeometry(w * 0.48, 12, 12), matLeaves);
+                crown2.position.set(x + 0.25, h * 0.85, z - 0.15);
+                this.aiSiteGroup.add(crown2);
+            } else if (type === 'fence') {
+                const hw = w / 2, hd = d / 2, t = 0.25;
+                const walls = [
+                    [w, h, t, 0, h / 2, -hd],
+                    [w, h, t, 0, h / 2, hd],
+                    [t, h, d, -hw, h / 2, 0],
+                    [t, h, d, hw, h / 2, 0]
+                ];
+                walls.forEach(([ww, wh, wd, wx, wy, wz]) => {
+                    const wall = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), matFence);
+                    wall.position.set(wx, wy, wz);
+                    this.aiSiteGroup.add(wall);
+                });
+            }
+        });
+
+        this.scene.add(this.aiSiteGroup);
+    }
+
     animate() {
         requestAnimationFrame(() => this.animate());
 

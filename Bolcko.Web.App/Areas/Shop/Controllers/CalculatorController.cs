@@ -13,15 +13,100 @@ namespace Bolcko.Web.App.Areas.Shop.Controllers
         private readonly IServiceManager _serviceManager;
         private readonly IUnitOfWork _uow;
         private readonly Blocko.Services.AI.IAiConstructionService _aiService;
+        private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
 
         public CalculatorController(
             IServiceManager serviceManager,
             IUnitOfWork uow,
-            Blocko.Services.AI.IAiConstructionService aiService)
+            Blocko.Services.AI.IAiConstructionService aiService,
+            Microsoft.Extensions.Configuration.IConfiguration config)
         {
             _serviceManager = serviceManager;
             _uow = uow;
             _aiService = aiService;
+            _config = config;
+        }
+
+        [HttpGet]
+        [Route("Shop/Calculator/GetStyles")]
+        public async Task<IActionResult> GetStyles(CancellationToken ct)
+        {
+            var connStr = _config.GetConnectionString("DefaultConnection");
+            await using var conn = new Npgsql.NpgsqlConnection(connStr);
+            await conn.OpenAsync(ct);
+            await EnsureBcnfBimTablesAsync(conn, ct);
+            var list = new System.Collections.Generic.List<object>();
+            await using var cmd = new Npgsql.NpgsqlCommand(
+                @"SELECT ""Code"", ""NameAr"", ""NameEn"", ""DefaultWidthMeters"", ""DefaultDepthMeters"", ""DefaultFloors"", ""DefaultSlabSystem"", ""DefaultStoneQuarry"" FROM ""ArchitecturalStyles"" WHERE ""IsActive"" = TRUE ORDER BY ""Id""", conn);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct))
+            {
+                list.Add(new {
+                    code = r.GetString(0), nameAr = r.GetString(1), nameEn = r.GetString(2),
+                    widthMeters = r.GetDouble(3), depthMeters = r.GetDouble(4), floors = r.GetInt32(5),
+                    slabSystem = r.GetString(6), stoneQuarry = r.GetString(7)
+                });
+            }
+            return Ok(list);
+        }
+
+        private static async Task EnsureBcnfBimTablesAsync(Npgsql.NpgsqlConnection conn, CancellationToken ct)
+        {
+            const string sql = @"
+                CREATE TABLE IF NOT EXISTS ""ArchitecturalStyles"" (
+                    ""Id"" SERIAL PRIMARY KEY,
+                    ""Code"" VARCHAR(40) NOT NULL UNIQUE,
+                    ""NameAr"" VARCHAR(120) NOT NULL,
+                    ""NameEn"" VARCHAR(120) NOT NULL,
+                    ""DefaultWidthMeters"" DOUBLE PRECISION NOT NULL,
+                    ""DefaultDepthMeters"" DOUBLE PRECISION NOT NULL,
+                    ""DefaultFloors"" INT NOT NULL,
+                    ""DefaultSlabSystem"" VARCHAR(40) NOT NULL,
+                    ""DefaultStoneQuarry"" VARCHAR(40) NOT NULL,
+                    ""IsActive"" BOOLEAN NOT NULL DEFAULT TRUE
+                );
+                CREATE TABLE IF NOT EXISTS ""AiBimDesigns"" (
+                    ""Id"" SERIAL PRIMARY KEY,
+                    ""StyleId"" INT NOT NULL REFERENCES ""ArchitecturalStyles""(""Id""),
+                    ""PromptText"" TEXT NOT NULL,
+                    ""BuildingCode"" VARCHAR(40) NOT NULL,
+                    ""WidthMeters"" DOUBLE PRECISION NOT NULL,
+                    ""DepthMeters"" DOUBLE PRECISION NOT NULL,
+                    ""Floors"" INT NOT NULL,
+                    ""FloorHeightMeters"" DOUBLE PRECISION NOT NULL,
+                    ""SlabSystem"" VARCHAR(40) NOT NULL,
+                    ""SlabThicknessMeters"" DOUBLE PRECISION NOT NULL,
+                    ""CreatedAt"" TIMESTAMP NOT NULL DEFAULT NOW()
+                );
+                CREATE TABLE IF NOT EXISTS ""AiBimBoqItems"" (
+                    ""Id"" SERIAL PRIMARY KEY,
+                    ""DesignId"" INT NOT NULL REFERENCES ""AiBimDesigns""(""Id"") ON DELETE CASCADE,
+                    ""MaterialName"" VARCHAR(200) NOT NULL,
+                    ""Quantity"" VARCHAR(60) NOT NULL,
+                    ""Unit"" VARCHAR(60) NOT NULL,
+                    ""CodeRationale"" TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS ""AiBimSceneComponents"" (
+                    ""Id"" SERIAL PRIMARY KEY,
+                    ""DesignId"" INT NOT NULL REFERENCES ""AiBimDesigns""(""Id"") ON DELETE CASCADE,
+                    ""ComponentType"" VARCHAR(40) NOT NULL,
+                    ""PosX"" DOUBLE PRECISION NOT NULL,
+                    ""PosY"" DOUBLE PRECISION NOT NULL,
+                    ""PosZ"" DOUBLE PRECISION NOT NULL,
+                    ""Width"" DOUBLE PRECISION NOT NULL,
+                    ""Depth"" DOUBLE PRECISION NOT NULL,
+                    ""Height"" DOUBLE PRECISION NOT NULL,
+                    ""ColorHex"" VARCHAR(20) NOT NULL
+                );
+                INSERT INTO ""ArchitecturalStyles"" (""Code"", ""NameAr"", ""NameEn"", ""DefaultWidthMeters"", ""DefaultDepthMeters"", ""DefaultFloors"", ""DefaultSlabSystem"", ""DefaultStoneQuarry"")
+                VALUES
+                    ('classic', 'فيلا كلاسيك', 'Classic Villa', 16, 16, 2, 'Ribbed', 'ruwaished'),
+                    ('modern', 'فيلا مودرن', 'Modern Villa', 18, 18, 2, 'Flat', 'maan'),
+                    ('l_shape', 'حرف L وفناء', 'L-Shape Courtyard', 21, 21, 1, 'Ribbed', 'ruwaished'),
+                    ('apartment', 'عمارة متعددة', 'Multi-Story Building', 24, 24, 4, 'Flat', 'maan')
+                ON CONFLICT (""Code"") DO NOTHING;";
+            await using var cmd = new Npgsql.NpgsqlCommand(sql, conn);
+            await cmd.ExecuteNonQueryAsync(ct);
         }
 
         [HttpPost]
@@ -33,6 +118,50 @@ namespace Bolcko.Web.App.Areas.Shop.Controllers
                 return BadRequest(new { success = false, message = "Prompt is required." });
             }
             var result = await _aiService.GenerateBimAndBoqAsync(request, ct);
+            if (result.Success)
+            {
+                try
+                {
+                    var connStr = _config.GetConnectionString("DefaultConnection");
+                    await using var conn = new Npgsql.NpgsqlConnection(connStr);
+                    await conn.OpenAsync(ct);
+                    await EnsureBcnfBimTablesAsync(conn, ct);
+                    await using var cmd = new Npgsql.NpgsqlCommand(
+                        @"INSERT INTO ""AiBimDesigns"" (""StyleId"", ""PromptText"", ""BuildingCode"", ""WidthMeters"", ""DepthMeters"", ""Floors"", ""FloorHeightMeters"", ""SlabSystem"", ""SlabThicknessMeters"")
+                          SELECT ""Id"", @p, @c, @w, @d, @f, @fh, @s, @st FROM ""ArchitecturalStyles"" WHERE ""Code"" = @style LIMIT 1
+                          RETURNING ""Id"";", conn);
+                    cmd.Parameters.AddWithValue("p", request.Prompt);
+                    cmd.Parameters.AddWithValue("c", result.BuildingCodeName ?? "JO_CODE");
+                    cmd.Parameters.AddWithValue("w", result.Building.WidthMeters);
+                    cmd.Parameters.AddWithValue("d", result.Building.DepthMeters);
+                    cmd.Parameters.AddWithValue("f", result.Building.Floors);
+                    cmd.Parameters.AddWithValue("fh", result.Building.FloorHeightMeters);
+                    cmd.Parameters.AddWithValue("s", result.Building.SlabSystem ?? "Ribbed");
+                    cmd.Parameters.AddWithValue("st", result.Building.SlabThicknessMeters);
+                    cmd.Parameters.AddWithValue("style", result.Building.Style ?? "classic");
+                    var designIdObj = await cmd.ExecuteScalarAsync(ct);
+                    if (designIdObj is int designId)
+                    {
+                        foreach (var comp in result.SceneComponents)
+                        {
+                            await using var cCmd = new Npgsql.NpgsqlCommand(
+                                @"INSERT INTO ""AiBimSceneComponents"" (""DesignId"", ""ComponentType"", ""PosX"", ""PosY"", ""PosZ"", ""Width"", ""Depth"", ""Height"", ""ColorHex"")
+                                  VALUES (@did, @t, @x, @y, @z, @w, @d, @h, @col);", conn);
+                            cCmd.Parameters.AddWithValue("did", designId);
+                            cCmd.Parameters.AddWithValue("t", comp.Type ?? "garden");
+                            cCmd.Parameters.AddWithValue("x", comp.PosX);
+                            cCmd.Parameters.AddWithValue("y", comp.PosY);
+                            cCmd.Parameters.AddWithValue("z", comp.PosZ);
+                            cCmd.Parameters.AddWithValue("w", comp.Width);
+                            cCmd.Parameters.AddWithValue("d", comp.Depth);
+                            cCmd.Parameters.AddWithValue("h", comp.Height);
+                            cCmd.Parameters.AddWithValue("col", comp.ColorHex ?? "#4ade80");
+                            await cCmd.ExecuteNonQueryAsync(ct);
+                        }
+                    }
+                }
+                catch { /* Non-blocking persistence */ }
+            }
             return Ok(result);
         }
 

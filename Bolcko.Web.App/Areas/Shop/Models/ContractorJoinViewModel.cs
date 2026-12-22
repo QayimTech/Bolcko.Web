@@ -48,7 +48,7 @@ namespace Bolcko.Web.App.Areas.Shop.Models
         public string ConfirmPassword { get; set; } = string.Empty;
 
         [Display(Name = "المدينة")]
-        public string City { get; set; } = "الرياض";
+        public string City { get; set; } = "عمان";
 
         [Display(Name = "العنوان الوطني")]
         public string? NationalAddress { get; set; }

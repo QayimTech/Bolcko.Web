@@ -1,467 +1,279 @@
 @{
-    Layout = null;
+    Layout = "~/Areas/Shop/Views/Shared/_Layout.cshtml";
     var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
-    ViewData["Title"] = isArabic 
-        ? "بوابة اعتماد وتوثيق أساطيل النقل الثقيل (KYC) | بلوكو" 
-        : "Heavy Fleet & Carrier Onboarding (KYC) | BLOCKO";
+    ViewData["Title"] = isArabic
+        ? "بوابة النقل الثقيل والأساطيل | بلوكو"
+        : "Heavy Fleet & Logistics Onboarding | BLOCKO";
 }
-<!DOCTYPE html>
-<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="~/css/output.css" asp-append-version="true" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <style>
-        body { font-family: @(isArabic ? "'Noto Kufi Arabic', sans-serif" : "'Inter', system-ui, sans-serif"); }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-    </style>
-</head>
-<body class="min-h-screen bg-[#0B0F17] text-slate-100 flex flex-col justify-between p-4 sm:p-6 lg:p-10 selection:bg-amber-500 selection:text-slate-950">
 
-    <!-- Top Telemetry Ribbon -->
-    <header class="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs border-b border-slate-800/80 pb-4 mb-6">
-        <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-            <span class="text-slate-300 font-mono text-[11px]">
-                LTRC COMPLIANT • @(isArabic ? "اعتماد هيئة تنظيم النقل البري" : "Jordan Land Transport Regulatory Commission")
-            </span>
-        </div>
-        <div class="flex items-center gap-3 sm:gap-4 text-[11px] text-slate-400">
-            <span class="hidden sm:flex items-center gap-1">
-                <span class="material-symbols-outlined text-amber-400 text-sm">scale</span>
-                <span>@(isArabic ? "تكامل القبان الرقمي" : "Digital Weighbridge")</span>
-            </span>
-            <span class="hidden sm:flex items-center gap-1">
-                <span class="material-symbols-outlined text-emerald-400 text-sm">payments</span>
-                <span>@(isArabic ? "محفظة CliQ الفورية" : "Instant CliQ Payouts")</span>
-            </span>
+<div class="min-h-screen bg-[#F8FAFC] py-10 sm:py-14 px-4 sm:px-6 lg:px-8 text-start" dir="@(isArabic ? "rtl" : "ltr")">
+    <div class="max-w-6xl mx-auto">
+        @{ ViewData["BreadcrumbTitle"] = isArabic ? "بوابة النقل والأساطيل" : "Fleet & Logistics"; }
+        <partial name="~/Areas/Shop/Views/Shared/Partials/_BusinessHubHeader.cshtml" />
 
-            <!-- Language Switcher -->
-            <form asp-area="" asp-controller="Language" asp-action="SetLanguage" asp-route-returnUrl="@Context.Request.Path" method="post" class="inline">
-                @Html.AntiForgeryToken()
-                <button type="submit" name="culture" value="@(isArabic ? "en" : "ar")" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-mono text-[11px] transition-colors cursor-pointer border border-slate-700">
-                    <span class="material-symbols-outlined text-[13px]">language</span>
-                    <span>@(isArabic ? "English" : "العربية")</span>
-                </button>
-            </form>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
-            <a href="@Url.Action("Login", "Account", new { area = "Delivery" })" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-bold border border-amber-500/30 transition-all">
-                <span class="material-symbols-outlined text-[15px]">login</span>
-                <span>@(isArabic ? "تسجيل الدخول" : "Sign In")</span>
-            </a>
-        </div>
-    </header>
+            <!-- Left/Start Column (45%): Trust, SLA & Proof -->
+            <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#E8A020]"></span>
+                    <span>@(isArabic ? "بوابة النقل الثقيل والخدمات اللوجستية" : "HEAVY LOGISTICS & FLEET CARRIERS")</span>
+                </div>
 
-    <!-- Main Registration Container -->
-    <main class="w-full max-w-4xl mx-auto bg-[#0D111A] border border-slate-800 rounded-3xl p-6 sm:p-10 lg:p-12 shadow-2xl shadow-black/80 space-y-8">
-        
-        <!-- Header & Identity Badge -->
-        <div class="text-center space-y-3 border-b border-slate-800 pb-6">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-500/15 border-2 border-amber-500/40 text-amber-400 shadow-xl shadow-amber-950/50 mb-1">
-                <span class="text-3xl font-black font-mono">B</span>
-            </div>
-            
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-mono font-bold border border-amber-500/20">
-                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span>HEAVY LOGISTICS & 3PL CARRIER ONBOARDING</span>
-            </div>
+                <div class="space-y-3">
+                    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">
+                        @(isArabic ? "انضم لشبكة النقل." : "Join BLOCKO Freight.")
+                        <span class="block text-[#64748B] font-medium mt-1">
+                            @(isArabic ? "شحنات مستمرة وتسوية فورية." : "Verified loads & instant payouts.")
+                        </span>
+                    </h1>
+                    <p class="text-sm text-[#475569] leading-relaxed">
+                        @(isArabic
+                            ? "نربط أساطيل النقل الثقيل والناقلين المستقلين بمشاريع البناء والمصانع في الأردن مع تكامل القبان الرقمي والتحويل الفوري عبر CliQ."
+                            : "Connect your fleet or truck with verified construction jobsites and mills across Jordan with digital weighbridge sync and instant CliQ payouts.")
+                    </p>
+                </div>
 
-            <h1 class="text-2xl sm:text-3xl font-black text-white">
-                @(isArabic ? "انضمام أسطول النقل الثقيل وناقلي المواد الإنشائية" : "Heavy Transport Fleet & Material Carrier Onboarding")
-            </h1>
-            <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed">
-                @(isArabic 
-                    ? "بوابة التوثيق المعتمدة لقطاع الإنشاءات (KYC). سجل شاحنتك أو أسطولك التجاري لنقل وتفريغ الإسمنت، الحديد، الرمل، والخرسانة في كافة محافظات المملكة." 
-                    : "Certified KYC verification portal for construction logistics. Register your heavy truck or commercial fleet for cement, steel, aggregate, and ready-mix freight across Jordan.")
-            </p>
+                <!-- 4 Checkmark SLA Bullets -->
+                <ul class="space-y-3 pt-2 border-t border-slate-200">
+                    <li class="flex items-start gap-2.5 text-sm text-[#0F172A]">
+                        <span class="material-symbols-outlined text-[18px] text-[#059669] shrink-0 mt-0.5">check_circle</span>
+                        <span>@(isArabic ? "اعتماد هيئة تنظيم النقل البري (LTRC)" : "Jordan LTRC regulatory compliance")</span>
+                    </li>
+                    <li class="flex items-start gap-2.5 text-sm text-[#0F172A]">
+                        <span class="material-symbols-outlined text-[18px] text-[#059669] shrink-0 mt-0.5">check_circle</span>
+                        <span>@(isArabic ? "تكامل القبان الرقمي وإثبات التسليم (POD)" : "Digital weighbridge & verified POD")</span>
+                    </li>
+                    <li class="flex items-start gap-2.5 text-sm text-[#0F172A]">
+                        <span class="material-symbols-outlined text-[18px] text-[#059669] shrink-0 mt-0.5">check_circle</span>
+                        <span>@(isArabic ? "تحويل فوري عبر محفظة CliQ بعد كل رحلة" : "Instant CliQ settlement per trip")</span>
+                    </li>
+                    <li class="flex items-start gap-2.5 text-sm text-[#0F172A]">
+                        <span class="material-symbols-outlined text-[18px] text-[#059669] shrink-0 mt-0.5">check_circle</span>
+                        <span>@(isArabic ? "عقود نقل B2B مستمرة للأساطيل والشاحنات" : "Dedicated B2B & mill haulage contracts")</span>
+                    </li>
+                </ul>
 
-            <div class="pt-1">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-slate-300">
-                    <span>@(isArabic ? "لديك حساب أسطول أو كابتن معتمد بالفعل؟" : "Already an approved carrier or captain?")</span>
-                    <a href="@Url.Action("Login", "Account", new { area = "Delivery" })" class="text-amber-400 font-bold hover:underline flex items-center gap-1">
-                        <span>@(isArabic ? "تسجيل الدخول لقمرة القيادة" : "Sign in to Dispatch Cockpit")</span>
-                        <span class="material-symbols-outlined text-[13px] rtl:-scale-x-100">arrow_forward</span>
+                <!-- 2-Metric Proof Strip -->
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <div class="bg-white border border-slate-200 rounded-xl p-4">
+                        <div class="text-2xl font-bold text-[#0F172A] tabular-nums">CliQ</div>
+                        <div class="text-xs text-[#64748B] mt-0.5">@(isArabic ? "تحويل فوري عند التسليم" : "Instant Trip Payout")</div>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-4">
+                        <div class="text-2xl font-bold text-[#0F172A] tabular-nums">24h</div>
+                        <div class="text-xs text-[#64748B] mt-0.5">@(isArabic ? "توثيق واعتماد الأسطول" : "Fleet KYC Approval")</div>
+                    </div>
+                </div>
+
+                <!-- Existing Carrier Sign In Card -->
+                <div class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div class="text-xs text-[#475569]">
+                        <span class="font-semibold text-[#0F172A] block">@(isArabic ? "لديك حساب ناقل بالفعل؟" : "Already registered?")</span>
+                        <span>@(isArabic ? "ادخل إلى لوحة إدارة الأسطول والرحلات" : "Sign in to your carrier portal")</span>
+                    </div>
+                    <a href="@Url.Action("Login", "Account", new { area = "Delivery" })" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition shrink-0">
+                        <span>@(isArabic ? "تسجيل الدخول" : "Sign In")</span>
+                        <span class="material-symbols-outlined text-[14px] rtl:rotate-180">arrow_forward</span>
                     </a>
                 </div>
             </div>
+
+            <!-- Right/End Column (55%): Clean Contained Form Card -->
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="border-b border-slate-100 pb-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#0F172A]">
+                                @(isArabic ? "نموذج توثيق الأسطول والناقلين (KYC)" : "Fleet & Carrier KYC Application")
+                            </h2>
+                            <p class="text-xs text-[#64748B] mt-1">
+                                @(isArabic ? "اختر نوع الحساب وأدخل البيانات لاعتمادك في شبكة النقل." : "Select your account type and submit your details for verification.")
+                            </p>
+                        </div>
+                        <!-- Segmented Role Switcher -->
+                        <div class="inline-flex p-1 rounded-lg bg-[#F1F5F9] border border-slate-200 shrink-0">
+                            <button type="button" id="tabCaptain" onclick="switchRole('captain')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#0F172A] text-white transition">
+                                @(isArabic ? "ناقل مستقل" : "Independent")
+                            </button>
+                            <button type="button" id="tabCompany" onclick="switchRole('company')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition">
+                                @(isArabic ? "شركة نقل وأسطول" : "Fleet Company")
+                            </button>
+                        </div>
+                    </div>
+
+                    <form asp-area="Delivery" asp-controller="Account" asp-action="Register" method="post" class="space-y-6">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="registrationType" name="RegistrationType" value="captain" />
+
+                        <!-- Section 1: Identity & Contact -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                                <span class="material-symbols-outlined text-[16px] text-[#E8A020]">person</span>
+                                <span>@(isArabic ? "1. البيانات الأساسية والاتصال" : "1. Primary Identity & Contact")</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="txtFullName" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "الاسم الكامل / المفوض *" : "Full Name / Representative *")
+                                    </label>
+                                    <input id="txtFullName" name="FullName" required placeholder="@(isArabic ? "الاسم الرباعي" : "Full Name")" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtNationalId" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "الرقم الوطني *" : "National ID *")
+                                    </label>
+                                    <input id="txtNationalId" name="NationalId" required placeholder="9901012345" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono tabular-nums focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtPhone" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "رقم الهاتف الخلوي *" : "Mobile Number *")
+                                    </label>
+                                    <input id="txtPhone" name="Phone" required placeholder="079xxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono tabular-nums focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtEmail" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "البريد الإلكتروني *" : "Email Address *")
+                                    </label>
+                                    <input id="txtEmail" name="Email" type="email" required placeholder="carrier@company.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label for="txtPassword" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "كلمة المرور *" : "Password *")
+                                    </label>
+                                    <input id="txtPassword" name="Password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2A: Independent Captain Details -->
+                        <div id="sectionCaptainDetails" class="space-y-4 pt-4 border-t border-slate-100">
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                                <span class="material-symbols-outlined text-[16px] text-[#E8A020]">local_shipping</span>
+                                <span>@(isArabic ? "2. بيانات الشاحنة واللوحة" : "2. Truck & Plate Details")</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="ddlVehicleType" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "نوع الشاحنة" : "Vehicle Type")
+                                    </label>
+                                    <select id="ddlVehicleType" name="VehicleType" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] bg-white focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition">
+                                        <option value="Flatbed">@(isArabic ? "سطحة / تريلا (Flatbed)" : "Flatbed Trailer")</option>
+                                        <option value="DumpTruck">@(isArabic ? "قلاب (Dump Truck)" : "Dump Truck")</option>
+                                        <option value="CraneTruck">@(isArabic ? "ونش / رافعة (Crane)" : "Crane / Boom Truck")</option>
+                                        <option value="Pickup">@(isArabic ? "بكب / ديانا (Light)" : "Light Pickup / Diana")</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="txtPlateNumber" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "رقم اللوحة" : "Plate Number")
+                                    </label>
+                                    <input id="txtPlateNumber" name="PlateNumber" placeholder="50-12345" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono tabular-nums focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2B: Commercial 3PL Fleet Details -->
+                        <div id="sectionCompanyDetails" class="hidden space-y-4 pt-4 border-t border-slate-100">
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                                <span class="material-symbols-outlined text-[16px] text-[#E8A020]">domain</span>
+                                <span>@(isArabic ? "2. بيانات شركة النقل والأسطول" : "2. Commercial Fleet & LTRC Details")</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="txtCompanyName" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "اسم شركة النقل" : "Fleet Company Name")
+                                    </label>
+                                    <input id="txtCompanyName" name="CompanyName" placeholder="@(isArabic ? "شركة النخبة للنقل اللوجستي" : "Elite 3PL Logistics")" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtCommercialRegister" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "رقم السجل التجاري" : "Commercial Register (CR)")
+                                    </label>
+                                    <input id="txtCommercialRegister" name="CommercialRegister" placeholder="200384910" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono tabular-nums focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtTaxId" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "الرقم الضريبي" : "Tax ID")
+                                    </label>
+                                    <input id="txtTaxId" name="TaxId" placeholder="100392817" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono tabular-nums focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtTransportLicense" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "رقم رخصة LTRC" : "LTRC License No.")
+                                    </label>
+                                    <input id="txtTransportLicense" name="TransportLicense" placeholder="LTRC-2026-9041" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtTotalTrucks" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "عدد الشاحنات بالأسطول" : "Total Fleet Trucks")
+                                    </label>
+                                    <input id="txtTotalTrucks" name="TotalTrucks" type="number" min="1" placeholder="18" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono tabular-nums focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+
+                                <div>
+                                    <label for="txtCompanyCliq" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                                        @(isArabic ? "معرّف CliQ للتسوية" : "CliQ Alias for Payouts")
+                                    </label>
+                                    <input id="txtCompanyCliq" name="CompanyCliq" placeholder="ELITE3PL@ARAB" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] font-mono focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="pt-4">
+                            <button type="submit" class="w-full h-11 px-6 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                                <span>@(isArabic ? "إرسال طلب اعتماد الأسطول والناقل" : "Submit Carrier & Fleet Application")</span>
+                            </button>
+                            <p class="text-center text-[11px] text-[#64748B] mt-3">
+                                @(isArabic
+                                    ? "بإرسال الطلب، أنت توافق على شروط النقل والسلامة المعتمدة لدى منصة بلوكو."
+                                    : "By submitting, you agree to BLOCKO's Carrier & Heavy Logistics Terms of Service.")
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
         </div>
+    </div>
+</div>
 
-        @if (ViewBag.Error != null)
-        {
-            <div class="bg-rose-500/10 border border-rose-500/30 text-rose-300 p-4 rounded-2xl text-xs flex items-center gap-3 shadow-lg">
-                <span class="material-symbols-outlined text-rose-400 text-xl">error</span>
-                <span>@ViewBag.Error</span>
-            </div>
+@section Scripts {
+<script>
+    function switchRole(role) {
+        var isCompany = role === 'company';
+        document.getElementById('registrationType').value = role;
+
+        var tabCaptain = document.getElementById('tabCaptain');
+        var tabCompany = document.getElementById('tabCompany');
+        var sectionCaptain = document.getElementById('sectionCaptainDetails');
+        var sectionCompany = document.getElementById('sectionCompanyDetails');
+
+        if (isCompany) {
+            tabCompany.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#0F172A] text-white transition';
+            tabCaptain.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition';
+            sectionCaptain.classList.add('hidden');
+            sectionCompany.classList.remove('hidden');
+        } else {
+            tabCaptain.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-[#0F172A] text-white transition';
+            tabCompany.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition';
+            sectionCompany.classList.add('hidden');
+            sectionCaptain.classList.remove('hidden');
         }
-
-        <!-- Quick 1-Click Test Auto-Fill Ribbon -->
-        <div class="p-3 bg-[#070A0F] border border-slate-800 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2 text-slate-400">
-                <span class="material-symbols-outlined text-amber-400 text-sm">bolt</span>
-                <span class="text-[11px] font-bold">@(isArabic ? "تعبئة تجريبية سريعة للفحص (1-Click Test):" : "1-Click Test Auto-Fill:")</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="fillTestCaptain()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-amber-300 font-bold text-[11px] transition-colors cursor-pointer">
-                    @(isArabic ? "🚛 تجربة كابتن مستقل" : "🚛 Test Freelance Captain")
-                </button>
-                <button type="button" onclick="fillTestCompany()" class="px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 hover:bg-blue-500/25 text-blue-300 font-bold text-[11px] transition-colors cursor-pointer">
-                    @(isArabic ? "🏢 تجربة شركة أسطول 3PL" : "🏢 Test 3PL Fleet Company")
-                </button>
-            </div>
-        </div>
-
-        <!-- Mode Selector: Captain vs 3PL Company -->
-        <div class="grid grid-cols-2 gap-3 p-1.5 bg-[#070A0F] rounded-2xl border border-slate-800">
-            <button type="button" id="tabCaptain" onclick="switchRole('captain')" 
-                    class="py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-950/60 cursor-pointer">
-                <span class="material-symbols-outlined text-lg font-bold">person_pin</span>
-                <span>@(isArabic ? "كابتن مستقل (سائق شاحنة فردي)" : "Independent Captain (Single Truck)")</span>
-            </button>
-            <button type="button" id="tabCompany" onclick="switchRole('company')" 
-                    class="py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white cursor-pointer">
-                <span class="material-symbols-outlined text-lg">domain</span>
-                <span>@(isArabic ? "شركة شحن وأسطول 3PL" : "3PL Carrier Fleet & Dispatch")</span>
-            </button>
-        </div>
-
-        <!-- Registration Form -->
-        <form asp-action="Register" method="post" enctype="multipart/form-data" class="space-y-6 text-xs text-start" id="regForm">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
-            <input type="hidden" id="registrationType" name="registrationType" value="captain" />
-
-            <!-- Section 1: Account & Owner Info -->
-            <div class="space-y-4">
-                <div class="flex items-center gap-2 text-amber-400 font-black text-xs uppercase tracking-wider">
-                    <span class="material-symbols-outlined text-base">badge</span>
-                    <span>@(isArabic ? "1. البيانات الأساسية وبيانات تسجيل الدخول" : "1. Account Credentials & Basic Information")</span>
-                </div>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs" id="lblFullName">
-                            @(isArabic ? "الاسم الكامل للكابتن / المالك: " : "Captain / Owner Full Name: ")<span class="text-amber-400">*</span>
-                        </label>
-                        <input name="fullName" id="txtFullName" type="text" required placeholder="@(isArabic ? "مثال: يوسف محمود العبادي" : "e.g., Youssef Mahmoud Al-Abbadi")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white focus:outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5" id="companyNameContainer" style="display: none;">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "اسم الشركة / المنشأة المسجلة: " : "Registered Enterprise / Fleet Name: ")<span class="text-amber-400">*</span>
-                        </label>
-                        <input name="companyName" id="txtCompanyName" type="text" placeholder="@(isArabic ? "مثال: شركة البرج للخدمات اللوجستية والنقل الثقيل" : "e.g., Al-Burj Logistics & Heavy Haul Co.")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white focus:outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5" id="nationalIdContainer">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "الرقم الوطني الأردني: " : "National ID (Jordanian): ")<span class="text-amber-400">*</span>
-                        </label>
-                        <input name="nationalId" id="txtNationalId" type="text" maxlength="10" placeholder="@(isArabic ? "مثال: 9851029384" : "e.g., 9851029384")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "رقم الهاتف الخلوي (مربوط بالواتساب): " : "Mobile Phone (WhatsApp Active): ")<span class="text-amber-400">*</span>
-                        </label>
-                        <input name="phone" id="txtPhone" type="tel" required placeholder="079XXXXXXXX" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "البريد الإلكتروني المهني: " : "Official Business Email: ")<span class="text-amber-400">*</span>
-                        </label>
-                        <input name="email" id="txtEmail" type="email" required placeholder="hauler@blocko.com" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label class="font-bold text-slate-300 block text-xs">
-                        @(isArabic ? "كلمة المرور المشفرة: " : "Encrypted Password: ")<span class="text-amber-400">*</span>
-                    </label>
-                    <input name="password" id="txtPassword" type="password" required placeholder="••••••••••••" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-amber-500 transition-colors" />
-                </div>
-            </div>
-
-            <!-- Section 2: Fleet / Heavy Machinery Specifications (Captain) -->
-            <div id="sectionCaptainDetails" class="space-y-4 pt-6 border-t border-slate-800">
-                <div class="flex items-center gap-2 text-amber-400 font-black text-xs uppercase tracking-wider">
-                    <span class="material-symbols-outlined text-base">rv_hookup</span>
-                    <span>@(isArabic ? "2. مواصفات شاحنة النقل الثقيل ورخصة القيادة" : "2. Heavy Truck Specifications & Commercial License")</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "نوع المركبة / الشاحنة الإنشائية: " : "Vehicle / Heavy Machinery Type: ")<span class="text-amber-400">*</span>
-                        </label>
-                        <select name="vehicleType" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white focus:outline-none focus:border-amber-500 transition-colors">
-                            <option value="تريلا مقطورات 30-40 طن">@(isArabic ? "تريلا مقطورات 30-40 طن (تريلا مسطحة مقطورات ثقيلة)" : "Flatbed Semi-Trailer 30-40 Ton (Heavy Freight)")</option>
-                            <option value="قلاب رمل وحصمة">@(isArabic ? "قلاب رمل وحصمة (قلاب باطون ورمل وحصمة 16-32 م³)" : "Tipper / Dump Truck (Sand & Aggregate 16-32 m³)")</option>
-                            <option value="شاحنة ونش هيدروليكي">@(isArabic ? "شاحنة ونش هيدروليكي (لتنزيل الطوب، الإسمنت، والحديد)" : "Hydraulic Boom Crane Truck (Blocks, Cement & Steel)")</option>
-                            <option value="خلاطة خرسانة جاهزة">@(isArabic ? "خلاطة خرسانة جاهزة (Transit Mixer)" : "Ready-Mix Transit Mixer")</option>
-                            <option value="لوري 4-7 طن">@(isArabic ? "لوري 4-7 طن (شاحنة متوسطة لمواد التشطيب والدهان)" : "Medium Lorry 4-7 Ton (Finishes & Paints)")</option>
-                        </select>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "فئة رخصة القيادة المهنية: " : "Commercial Driver License Category: ")<span class="text-amber-400">*</span>
-                        </label>
-                        <select name="heavyLicenseCategory" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white focus:outline-none focus:border-amber-500 transition-colors">
-                            <option value="الفئة السادسة - قاطرة ومقطورة">@(isArabic ? "الفئة السادسة - قاطرة ومقطورة / مركبات ثقيلة" : "Category 6 - Articulated Semi-Trailer / Heavy Transport")</option>
-                            <option value="الفئة الخامسة - مركبات شحن عمومي">@(isArabic ? "الفئة الخامسة - مركبات شحن عمومي وتفريغ" : "Category 5 - Public Freight & Heavy Tipper")</option>
-                            <option value="تصريح تشغيل ونش ومعدات هيدروليكية">@(isArabic ? "تصريح تشغيل ونش ومعدات هيدروليكية خاصة" : "Hydraulic Crane & Heavy Rigging Permit")</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "رقم لوحة الشاحنة: " : "Truck Plate Number: ")<span class="text-amber-400">*</span>
-                        </label>
-                        <input name="plateNumber" id="txtPlateNumber" type="text" placeholder="@(isArabic ? "مثال: 12-45890" : "e.g., 12-45890")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "سعة الحمولة الصافية (طن): " : "Net Payload Capacity (Tons): ")<span class="text-amber-400">*</span>
-                        </label>
-                        <input name="capacityTons" id="txtCapacityTons" type="number" value="25" min="2" max="60" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "نطاق التغطية والمحافظات: " : "Coverage Area & Governorates: ")<span class="text-amber-400">*</span>
-                        </label>
-                        <select name="coveredGovernorate" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white focus:outline-none focus:border-amber-500 transition-colors">
-                            <option value="كافة محافظات المملكة">@(isArabic ? "كافة محافظات المملكة" : "All Governorates of Jordan")</option>
-                            <option value="محافظة العاصمة عمّان ومحيطها">@(isArabic ? "محافظة العاصمة عمّان ومحيطها" : "Amman Capital Governorate & Vicinity")</option>
-                            <option value="الزرقاء والرصيفة والحلابات">@(isArabic ? "الزرقاء والرصيفة والحلابات" : "Zarqa, Russayfah & Hallabat")</option>
-                            <option value="إربد وعجلون والشمال">@(isArabic ? "إربد وعجلون والشمال" : "Irbid, Ajloun & Northern Region")</option>
-                            <option value="المفرق والرويشد">@(isArabic ? "المفرق والرويشد" : "Mafraq & Ruwaished")</option>
-                            <option value="الكرك والطفيلة ومعان والعقبة">@(isArabic ? "الكرك والطفيلة ومعان والعقبة" : "Karak, Tafilah, Ma'an & Aqaba")</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Mandatory KYC Docs for Freelance Driver -->
-                <div class="p-5 bg-[#070A0F] rounded-2xl border border-slate-800 space-y-3">
-                    <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-amber-400 text-sm">verified_user</span>
-                        <span>@(isArabic ? "الوثائق الثبوتية ورخصة الشاحنة (KYC Verification):" : "Verification Documents & Vehicle License (KYC):")</span>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5">
-                            <label class="text-[11px] font-bold text-slate-300 block">
-                                @(isArabic ? "1. صورة رخصة القيادة الثقيلة " : "1. Heavy Driver's License ")<span class="text-amber-400">*</span>
-                            </label>
-                            <input name="licenseDoc" type="file" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[10px] text-slate-400 file:me-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer" />
-                        </div>
-
-                        <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5">
-                            <label class="text-[11px] font-bold text-slate-300 block">
-                                @(isArabic ? "2. رخصة اقتناء المركبة / الفحص " : "2. Vehicle Registration / Inspection Card ")<span class="text-amber-400">*</span>
-                            </label>
-                            <input name="registrationDoc" type="file" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[10px] text-slate-400 file:me-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer" />
-                        </div>
-
-                        <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5">
-                            <label class="text-[11px] font-bold text-slate-300 block">
-                                @(isArabic ? "3. صورة واضحة للشاحنة / الونش" : "3. Clear Photo of Truck / Crane")
-                            </label>
-                            <input name="vehiclePhoto" type="file" accept=".jpg,.jpeg,.png" class="w-full text-[10px] text-slate-400 file:me-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer" />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CliQ / Payout for Captain -->
-                <div class="p-5 bg-emerald-950/20 border border-emerald-500/25 rounded-2xl space-y-2">
-                    <div class="flex items-center gap-2 text-emerald-400 font-bold">
-                        <span class="material-symbols-outlined text-base">payments</span>
-                        <span>@(isArabic ? "معرّف كليك (CliQ Alias) أو الآيبان لصرف أجور النقل الفورية: " : "CliQ Alias or IBAN for Instant Freight Settlements: ")<span class="text-amber-400">*</span></span>
-                    </div>
-                    <input name="driverCliqAlias" id="txtDriverCliq" type="text" placeholder="@(isArabic ? "مثال: CAPTAIN99 أو JO98ARAB0000000000000000000000" : "e.g., CAPTAIN99 or JO98ARAB0000000000000000000000")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-emerald-500 transition-colors" />
-                    <p class="text-[11px] text-emerald-400/80">
-                        @(isArabic 
-                            ? "يتم تحويل أجور النقل والتفريغ فور تأكيد استلام العميل في موقع العمل عبر رمز e-POD بنظام كليك الأردني الفوري." 
-                            : "Freight fees are settled instantly upon jobsite e-POD delivery confirmation via the Jordanian instant payment network (CliQ).")
-                    </p>
-                </div>
-            </div>
-
-            <!-- Section 3: 3PL Fleet Company Carrier Specifications -->
-            <div id="sectionCompanyDetails" style="display: none;" class="space-y-4 pt-6 border-t border-slate-800">
-                <div class="flex items-center gap-2 text-blue-400 font-black text-xs uppercase tracking-wider">
-                    <span class="material-symbols-outlined text-base">corporate_fare</span>
-                    <span>@(isArabic ? "2. بيانات السجل التجاري والترخيص الحكومي (3PL Carrier)" : "2. Commercial Registry & Government License (3PL Carrier)")</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "رقم السجل التجاري: " : "Commercial Registration No. (CR): ")<span class="text-blue-400">*</span>
-                        </label>
-                        <input name="commercialRegister" id="txtCommercialRegister" type="text" placeholder="@(isArabic ? "مثال: 200194821" : "e.g., 200194821")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-blue-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "الرقم الضريبي للمنشأة:" : "Corporate Tax ID / VAT:")
-                        </label>
-                        <input name="taxId" id="txtTaxId" type="text" placeholder="@(isArabic ? "مثال: 100482910" : "e.g., 100482910")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-blue-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "ترخيص هيئة تنظيم النقل (LTRC):" : "LTRC Transport Commission License:")
-                        </label>
-                        <input name="transportCommissionLicense" id="txtTransportLicense" type="text" placeholder="@(isArabic ? "مثال: LTRC-2024-8849" : "e.g., LTRC-2024-8849")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-blue-500 transition-colors" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "إجمالي عدد الشاحنات في الأسطول: " : "Total Heavy Trucks in Fleet: ")<span class="text-blue-400">*</span>
-                        </label>
-                        <input name="totalTrucksCount" id="txtTotalTrucks" type="number" value="5" min="1" max="500" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-blue-500 transition-colors" />
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="font-bold text-slate-300 block text-xs">
-                            @(isArabic ? "معرّف كليك للشركات / الآيبان البنكي (CliQ / IBAN): " : "Corporate CliQ Alias / Bank IBAN: ")<span class="text-blue-400">*</span>
-                        </label>
-                        <input name="companyCliqAlias" id="txtCompanyCliq" type="text" placeholder="@(isArabic ? "مثال: 3PLCORP@ETIHAD أو الآيبان البنكي" : "e.g., 3PLCORP@ETIHAD or Bank IBAN")" class="w-full p-3.5 rounded-xl border border-slate-800 bg-[#070A0F] text-white font-mono focus:outline-none focus:border-blue-500 transition-colors" />
-                    </div>
-                </div>
-
-                <!-- Mandatory KYC Docs for 3PL Company -->
-                <div class="p-5 bg-[#070A0F] rounded-2xl border border-slate-800 space-y-3">
-                    <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-blue-400 text-sm">folder_open</span>
-                        <span>@(isArabic ? "مرفقات الاعتماد المؤسسي (KYC B2B Carrier Documents):" : "Corporate Verification Documents (3PL KYC):")</span>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5">
-                            <label class="text-[11px] font-bold text-slate-300 block">
-                                @(isArabic ? "1. صورة شهادة السجل التجاري " : "1. Commercial Registration Certificate ")<span class="text-blue-400">*</span>
-                            </label>
-                            <input name="commercialRegisterDoc" type="file" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[10px] text-slate-400 file:me-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-blue-600/30 file:text-blue-300 hover:file:bg-blue-600/50 cursor-pointer" />
-                        </div>
-
-                        <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5">
-                            <label class="text-[11px] font-bold text-slate-300 block">
-                                @(isArabic ? "2. رخصة هيئة تنظيم النقل البري " : "2. LTRC Transport Operating License ")<span class="text-blue-400">*</span>
-                            </label>
-                            <input name="transportLicenseDoc" type="file" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[10px] text-slate-400 file:me-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-blue-600/30 file:text-blue-300 hover:file:bg-blue-600/50 cursor-pointer" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Submit CTA -->
-            <div class="pt-4">
-                <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-950/80 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95">
-                    <span class="material-symbols-outlined text-xl font-bold">how_to_reg</span>
-                    <span id="btnSubmitText">@(isArabic ? "تقديم طلب تسجيل كابتن النقل الثقيل (KYC)" : "Submit Heavy Transport Captain Application (KYC)")</span>
-                </button>
-            </div>
-        </form>
-
-        <!-- Login Switcher -->
-        <div class="text-center pt-4 border-t border-slate-800 text-xs text-slate-400">
-            <span>@(isArabic ? "لديك حساب ناقل معتمد مسبقاً؟" : "Already an approved carrier?")</span>
-            <a href="@Url.Action("Login", "Account", new { area = "Delivery" })" class="text-amber-400 font-bold hover:underline mx-1">
-                @(isArabic ? "تسجيل الدخول إلى البوابة هنا" : "Sign in to the portal here")
-            </a>
-        </div>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="w-full max-w-4xl mx-auto text-center text-slate-500 text-xs mt-8 space-y-1">
-        <p>@(isArabic ? "© 2026 بلوكو اللوجستية (BLOCKO Heavy Logistics Platform) • منظومة النقل الإنشائي الوطني في المملكة الأردنية الهاشمية" : "© 2026 BLOCKO Heavy Logistics Platform • National Construction Transport Grid in Jordan")</p>
-    </footer>
-
-    <script>
-        const isAr = @(isArabic ? "true" : "false");
-
-        function switchRole(role) {
-            const isCompany = role === 'company';
-            document.getElementById('registrationType').value = role;
-
-            const tabCaptain = document.getElementById('tabCaptain');
-            const tabCompany = document.getElementById('tabCompany');
-            const sectionCaptain = document.getElementById('sectionCaptainDetails');
-            const sectionCompany = document.getElementById('sectionCompanyDetails');
-            const companyNameContainer = document.getElementById('companyNameContainer');
-            const nationalIdContainer = document.getElementById('nationalIdContainer');
-            const txtCompanyName = document.getElementById('txtCompanyName');
-            const btnSubmitText = document.getElementById('btnSubmitText');
-            const lblFullName = document.getElementById('lblFullName');
-
-            if (isCompany) {
-                tabCompany.className = "py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-950/60 cursor-pointer";
-                tabCaptain.className = "py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white cursor-pointer";
-
-                sectionCompany.style.display = "block";
-                sectionCaptain.style.display = "none";
-                companyNameContainer.style.display = "block";
-                nationalIdContainer.style.display = "none";
-                txtCompanyName.required = true;
-
-                lblFullName.innerHTML = (isAr ? 'اسم مدير الحركة / المفوّض بالتوقيع: ' : 'Dispatch Manager / Authorized Representative: ') + '<span class="text-blue-400">*</span>';
-                btnSubmitText.textContent = isAr ? "تقديم طلب اعتماد شركة الشحن والأسطول (3PL KYC)" : "Submit 3PL Fleet & Carrier Application (KYC)";
-            } else {
-                tabCaptain.className = "py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-950/60 cursor-pointer";
-                tabCompany.className = "py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white cursor-pointer";
-
-                sectionCaptain.style.display = "block";
-                sectionCompany.style.display = "none";
-                companyNameContainer.style.display = "none";
-                nationalIdContainer.style.display = "block";
-                txtCompanyName.required = false;
-
-                lblFullName.innerHTML = (isAr ? 'الاسم الكامل للكابتن / السائق المستقل: ' : 'Captain / Owner Full Name: ') + '<span class="text-amber-400">*</span>';
-                btnSubmitText.textContent = isAr ? "تقديم طلب تسجيل كابتن النقل الثقيل (KYC)" : "Submit Heavy Transport Captain Application (KYC)";
-            }
-        }
-
-        function fillTestCaptain() {
-            switchRole('captain');
-            document.getElementById('txtFullName').value = isAr ? "كابتن سفيان بني هاني" : "Captain Sofian Bani Hani";
-            document.getElementById('txtNationalId').value = "9821039841";
-            document.getElementById('txtPhone').value = "0798877665";
-            document.getElementById('txtEmail').value = "driver.test@blocko.com";
-            document.getElementById('txtPassword').value = "Driver@2026!";
-            document.getElementById('txtPlateNumber').value = "12-99881";
-            document.getElementById('txtCapacityTons').value = "35";
-            document.getElementById('txtDriverCliq').value = "SOFIAN@ETIHAD";
-        }
-
-        function fillTestCompany() {
-            switchRole('company');
-            document.getElementById('txtFullName').value = isAr ? "م. خالد الرواشدة (مدير الحركة)" : "Eng. Khaled Rawashdeh (Operations)";
-            document.getElementById('txtCompanyName').value = isAr ? "شركة النخبة للنقل الثقيل والمقاولات" : "Elite Heavy Transport & Contracting Co.";
-            document.getElementById('txtPhone').value = "0791122334";
-            document.getElementById('txtEmail').value = "carrier.test@blocko.com";
-            document.getElementById('txtPassword').value = "Carrier@2026!";
-            document.getElementById('txtCommercialRegister').value = "200384910";
-            document.getElementById('txtTaxId').value = "100392817";
-            document.getElementById('txtTransportLicense').value = "LTRC-2026-9041";
-            document.getElementById('txtTotalTrucks').value = "18";
-            document.getElementById('txtCompanyCliq').value = "ELITE3PL@ARAB";
-        }
-    </script>
-</body>
-</html>
+    }
+</script>
+}

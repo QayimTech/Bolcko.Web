@@ -46,11 +46,7 @@
         border-bottom: 1px solid #f1f5f9;
     }
     .q-card-icon {
-        width: 36px; height: 36px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #E8A020, #f5c842);
-        display: flex; align-items: center; justify-content: center;
-        flex-shrink: 0;
+        display: none;
     }
     .q-label {
         display: block;
@@ -99,12 +95,14 @@
 
     /* ── Step badge ── */
     .q-step {
-        width: 24px; height: 24px;
-        border-radius: 50%;
-        background: #151B26;
-        color: #E8A020;
-        font-weight: 800;
-        font-size: 11px;
+        width: 28px; height: 28px;
+        border-radius: 8px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        color: #0F172A;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        font-size: 12px;
         display: inline-flex; align-items: center; justify-content: center;
         flex-shrink: 0;
     }
@@ -192,15 +190,18 @@
 <main style="max-width: 820px; margin: 0 auto; padding: 24px 16px;">
 
     <!-- Header -->
-    <div style="text-align: center; margin-bottom: 32px;">
-        <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(232,160,32,0.1); color: #E8A020; font-weight: 700; font-size: 12px; padding: 6px 16px; border-radius: 999px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em;">
-            <span class="material-symbols-outlined" style="font-size: 15px;">request_quote</span>
-            @(isAr ? "طلب تسعير احترافي" : "Professional Quote Request")
+    @{ ViewData["BreadcrumbTitle"] = isAr ? "طلب عرض سعر للكميات" : "Request Quote"; }
+    <partial name="~/Areas/Shop/Views/Shared/Partials/_PageHeader.cshtml" />
+
+    <div class="mb-8 text-start">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-slate-200 text-[#0F172A] text-xs font-semibold mb-3">
+            <span class="material-symbols-outlined text-[15px] text-[#E8A020]">request_quote</span>
+            <span>@(isAr ? "طلب تسعير احترافي" : "Professional Quote Request")</span>
         </div>
-        <h1 style="font-size: 26px; font-weight: 900; color: #151B26; margin: 0 0 8px;">
+        <h1 class="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-2">
             @(isAr ? "طلب عرض سعر للكميات والعطاءات" : "Request Tender & Quantities Quote")
         </h1>
-        <p style="color: #64748b; font-size: 14px; margin: 0; max-width: 520px; margin-left: auto; margin-right: auto;">
+        <p class="text-sm text-[#64748B] max-w-2xl">
             @(isAr ? "يرجى اختيار المواد والكميات المطلوبة لمشروعك للحصول على تسعير مخصص ومفاوضته لاحقاً." : "Select materials and quantities for your project to receive custom pricing.")
         </p>
     </div>
@@ -324,12 +325,12 @@
             <!-- Step 2.5: Vendor Routing & Fulfillment Allocation (توجيه الموردين والمناقصات) -->
             <div class="q-card">
                 <div class="q-card-head">
-                    <div class="q-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <div class="q-card-icon" style="background: #0F172A;">
                         <span class="material-symbols-outlined" style="color: #fff; font-size: 18px;">hub</span>
                     </div>
                     <div style="flex: 1; min-width: 0;">
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <span class="q-step" style="background:#059669;color:#fff;">🎯</span>
+                            <span class="q-step">3</span>
                             <h2 style="font-size: 15px; font-weight: 800; color: #151B26; margin: 0;">@(isAr ? "توجيه العطاء واختيار الموردين المعتمدين" : "Supplier Routing & Tender Targeting")</h2>
                         </div>
                         <p style="font-size: 12px; color: #94a3b8; margin: 2px 0 0 32px;">@(isAr ? "حدد آلية تحويل الكميات للموردين (أقرب مورد، مورد مخصص، أو مناقصة داخلية للمشتركين)" : "Choose vendor allocation mechanism")</p>
@@ -341,7 +342,7 @@
                     <label style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 12px; border: 1.5px solid #e2e8f0; cursor: pointer; transition: all 0.2s;" class="routing-option hover:border-amber-400">
                         <input type="radio" asp-for="TenderScope" value="OpenNearest" checked onchange="toggleVendorSelect(this.value)" style="margin-top: 3px;" />
                         <div>
-                            <span style="font-size: 13px; font-weight: 800; color: #1e293b; display: block;">@(isAr ? "⚡ التوزيع الذكي لأقرب الموردين المعتمدين (الأوفر والأسرع)" : "Smart Distribution to Nearest Verified Vendors")</span>
+                            <span style="font-size: 13px; font-weight: 800; color: #1e293b; display: block;">@(isAr ? "التوزيع الذكي لأقرب الموردين المعتمدين (الأوفر والأسرع)" : "Smart Distribution to Nearest Verified Vendors")</span>
                             <span style="font-size: 11px; color: #64748b;">@(isAr ? "توجيه تلقائي لأقرب مصانع وخلاطات ومستودعات المواد بحسب موقع المشروع لتقليل نولون الشحن وضمان وقت الشك للباطون." : "Automatic dispatch to closest plants to minimize haulage fees and guarantee setting time.")</span>
                         </div>
                     </label>
@@ -350,7 +351,7 @@
                     <label style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 12px; border: 1.5px solid #e2e8f0; cursor: pointer; transition: all 0.2s;" class="routing-option hover:border-amber-400">
                         <input type="radio" asp-for="TenderScope" value="DirectVendor" onchange="toggleVendorSelect(this.value)" style="margin-top: 3px;" />
                         <div style="flex: 1;">
-                            <span style="font-size: 13px; font-weight: 800; color: #1e293b; display: block;">@(isAr ? "🏭 توجيه الطلب مباشرة لمورد معتمد بالاسم (حساب مسجل بالنظام)" : "Direct Assignment to a Specific Registered Vendor")</span>
+                            <span style="font-size: 13px; font-weight: 800; color: #1e293b; display: block;">@(isAr ? "توجيه الطلب مباشرة لمورد معتمد بالاسم (حساب مسجل بالنظام)" : "Direct Assignment to a Specific Registered Vendor")</span>
                             <span style="font-size: 11px; color: #64748b;">@(isAr ? "إرسال العطاء حصرياً لتاجر أو منشار أو مصنع محدد مسجل على منصة بلوكو." : "Send tender exclusively to a specific verified merchant on Blocko.")</span>
                             
                             <!-- Dropdown showing registered vendors -->
@@ -375,7 +376,7 @@
                         <input type="radio" asp-for="TenderScope" value="SubscribedPrivate" onchange="toggleVendorSelect(this.value)" style="margin-top: 3px;" />
                         <div>
                             <span style="font-size: 13px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 6px;">
-                                <span>@(isAr ? "🔒 مناقصة داخلية خاصة للموردين المشتركين (VIP Private Tender)" : "Private Internal Tender for Subscribed Tier")</span>
+                                <span>@(isAr ? "مناقصة داخلية خاصة للموردين المشتركين" : "Private Internal Tender for Subscribed Tier")</span>
                                 <span style="padding: 2px 8px; border-radius: 6px; background: #fef3c7; color: #b45309; font-size: 10px; font-weight: 800;">GOLD / SILVER</span>
                             </span>
                             <span style="font-size: 11px; color: #64748b;">@(isAr ? "طرح مغلق لكبار الموردين والمصانع الحاصلة على اشتراك معتمد وفحص جودة الجمعية العلمية الملكية." : "Closed tender restricted to verified subscribed top-tier manufacturers.")</span>

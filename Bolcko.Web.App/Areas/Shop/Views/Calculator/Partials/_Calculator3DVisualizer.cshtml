@@ -11,12 +11,12 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
         <div>
             <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-sm bg-emerald-400 inline-block"></span>
+                <span class="w-2 h-2 rounded-sm bg-[#E8A020] inline-block"></span>
                 <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-emerald-400 text-lg">view_in_ar</span>
+                    <span class="material-symbols-outlined text-[#E8A020] text-lg">view_in_ar</span>
                     <span>@(isEn ? "Interactive 3D Architectural Digital Twin" : "المجسم المعماري التفاعلي (3D BIM)")</span>
                 </h3>
-                <span class="text-[10px] text-emerald-400 bg-emerald-950/80 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono font-bold">PBR v2.0</span>
+                
             </div>
             <p class="text-[11px] text-slate-400 mt-0.5">
                 @(isEn ? "Realistic Jordanian 25cm stone courses, parametric geometry & civil engineering skeleton" : "محاكاة واقعية لمداميك الحجر الأردني ونقشاته والديكورات والأشكال الهندسية المتعددة")
@@ -26,31 +26,29 @@
         <!-- Right Controls: X-Ray Skeleton Toggle & AI Studio Toggle -->
         <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="toggleAiBimStudio()" id="aiBimTabBtn"
-                    class="px-3 py-1.5 rounded-xl border border-emerald-500/40 text-xs font-bold text-emerald-300 bg-emerald-950/60 hover:bg-emerald-900/60 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer">
-                <span class="material-symbols-outlined text-sm text-emerald-400">psychology</span>
+                    class="px-3 py-1.5 rounded-xl border border-[#E8A020]/50 text-xs font-bold text-[#0F172A] bg-[#E8A020] hover:bg-amber-400 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-[#0F172A]">psychology</span>
                 <span>@(isEn ? "AI 3D BIM Studio" : "استوديو AI 3D BIM")</span>
             </button>
             <button type="button" onclick="BlockoCalculator.toggleXRayMode()" id="xrayBtn"
                     class="px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-750 hover:border-slate-600 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer">
-                <span class="material-symbols-outlined text-sm text-indigo-400">visibility</span>
+                <span class="material-symbols-outlined text-sm text-[#E8A020]">visibility</span>
                 <span id="xrayBtnText">@(isEn ? "X-Ray Skeleton" : "رؤية الهيكل العظم")</span>
             </button>
         </div>
     </div>
 
     <!-- AI 3D BIM Studio Panel (Collapsible Dedicated Tab) -->
-    <div id="aiBimStudioPanel" class="hidden bg-slate-950/90 border border-emerald-500/30 rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-emerald-400 flex items-center gap-1.5">
+    <div id="aiBimStudioPanel" class="hidden bg-slate-950/90 border border-white/15 rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs font-black text-[#E8A020] flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-base">auto_awesome</span>
-                <span>@(isEn ? "Describe your building, land size, sun/wind & target country code:" : "اوصف مبناك، حجم الأرض، اتجاه الشمس/الرياح، والكود الهندسي المطلوب:")</span>
+                <span>@(isEn ? "Describe your building, land size, sun/wind:" : "اوصف مبناك، حجم الأرض، اتجاه الشمس والرياح:")</span>
             </span>
-            <select id="aiCountryCode" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 font-bold">
-                <option value="JO">@(isEn ? "Jordan Code (JO)" : "الكود الأردني (JO)")</option>
-                <option value="SA">@(isEn ? "Saudi Code (SBC)" : "الكود السعودي (SBC)")</option>
-                <option value="AE">@(isEn ? "UAE Code (AE)" : "الكود الإماراتي (AE)")</option>
-                <option value="EG">@(isEn ? "Egypt Code (EG)" : "الكود المصري (EG)")</option>
-            </select>
+            <input type="text" id="aiCountryCode" required
+                   value="@(isEn ? "Jordanian Building Code (JO)" : "الكود الأردني (JO)")"
+                   placeholder="@(isEn ? "Building Code (Required)" : "الكود الهندسي (إجباري)")"
+                   class="bg-slate-900 border border-slate-700 focus:border-[#E8A020] focus:outline-none rounded-lg px-2.5 py-1 text-xs text-slate-200 font-bold w-full sm:w-52" />
         </div>
         <textarea id="aiBimPrompt" rows="2"
                   placeholder="@(isEn ? "e.g., 2-story modern villa, 400m2 on 600m2 land, ribbed slabs, facing south sun..." : "مثال: فيلا مودرن طابقين 400م على أرض 600م، سلابات خرسانية، واجهة جنوبية...")"
@@ -58,13 +56,13 @@
         <div class="flex items-center justify-between gap-3">
             <span id="aiBimStatus" class="text-[11px] text-slate-400"></span>
             <button type="button" onclick="runAiBimGenerator()" id="aiBimRunBtn"
-                    class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all cursor-pointer">
+                    class="px-4 py-2 rounded-xl bg-[#E8A020] text-[#0F172A] hover:bg-[#E8A020] text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-sm">bolt</span>
                 <span>@(isEn ? "Generate 3D & BOQ" : "توليد المجسم والكميات")</span>
             </button>
         </div>
         <div id="aiBimResultBox" class="hidden pt-2 border-t border-slate-800 space-y-2 text-xs">
-            <div class="flex items-center justify-between text-emerald-400 font-bold">
+            <div class="flex items-center justify-between text-[#E8A020] font-bold">
                 <span id="aiCodeBadge"></span>
                 <span id="aiProviderBadge" class="text-[10px] text-slate-400 font-mono"></span>
             </div>
@@ -80,10 +78,11 @@
         }
         async function runAiBimGenerator() {
             const prompt = (document.getElementById('aiBimPrompt')?.value || '').trim();
-            const countryCode = document.getElementById('aiCountryCode')?.value || 'JO';
+            const countryCode = (document.getElementById('aiCountryCode')?.value || '').trim();
             const statusEl = document.getElementById('aiBimStatus');
             const btn = document.getElementById('aiBimRunBtn');
             const box = document.getElementById('aiBimResultBox');
+            if (!countryCode) { statusEl.textContent = 'يرجى تحديد الكود الهندسي المطلوب'; return; }
             if (!prompt) { statusEl.textContent = 'يرجى كتابة وصف المشروع أولاً'; return; }
             btn.disabled = true;
             statusEl.textContent = 'جاري التحليل الهندسي وتوليد الـ 3D BIM...';
@@ -114,11 +113,114 @@
                 if (data.building?.style && window.BlockoCalculator?.setArchitecturalStyle) {
                     window.BlockoCalculator.setArchitecturalStyle(data.building.style);
                 }
+                if (window.Blocko3DEngine?.renderAiSceneComponents) {
+                    window.Blocko3DEngine.renderAiSceneComponents(data.sceneComponents || []);
+                }
+                if (data.building?.widthMeters && data.building?.depthMeters) {
+                    const areaEl = document.getElementById('areaInput');
+                    if (areaEl) {
+                        areaEl.value = Math.round(data.building.widthMeters * data.building.depthMeters);
+                        areaEl.dispatchEvent(new Event('input', { bubbles: true }));
+                        areaEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }
             } catch (e) {
                 statusEl.textContent = 'حدث خطأ في الاتصال';
             } finally {
                 btn.disabled = false;
             }
+        }
+
+        function renderCustomProceduralBim(b) {
+            const wrap = document.getElementById('aiProceduralWrap');
+            const canvas = document.getElementById('aiProceduralCanvas');
+            const dims = document.getElementById('aiProceduralDims');
+            if (!wrap || !canvas || typeof THREE === 'undefined') return;
+            wrap.classList.remove('hidden');
+
+            const w = Math.max(6, Math.min(30, b.widthMeters || 16)) * 0.28;
+            const d = Math.max(6, Math.min(30, b.depthMeters || 16)) * 0.28;
+            const floors = Math.max(1, Math.min(6, b.floors || 2));
+            const fh = 1.05;
+            if (dims) dims.textContent = `${b.widthMeters}m × ${b.depthMeters}m • ${floors}F • ${b.slabSystem || 'Ribbed'}`;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / 224, 0.1, 100);
+            camera.position.set(w * 1.4, floors * fh + 3.2, d * 1.6);
+            camera.lookAt(0, (floors * fh) / 2, 0);
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setSize(canvas.clientWidth || 520, 224);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const sun = new THREE.DirectionalLight(0xfff1d6, 1.25);
+            sun.position.set(8, 14, 10);
+            scene.add(sun);
+
+            const grid = new THREE.GridHelper(18, 18, 0x334155, 0x1e293b);
+            scene.add(grid);
+
+            const group = new THREE.Group();
+            const matPlinth = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+            const matWall = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 });
+            const matSlab = new THREE.MeshStandardMaterial({ color: 0xE8A020, roughness: 0.4, metalness: 0.15 });
+            const matCol = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5, metalness: 0.2 });
+            const matGlass = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.6, transparent: true, opacity: 0.75 });
+            window._aiProcMats = [matWall, matSlab, matPlinth];
+
+            // Grounded Concrete Foundation Plinth
+            const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.22, d + 0.6), matPlinth);
+            plinth.position.y = 0.11;
+            group.add(plinth);
+
+            for (let f = 0; f < floors; f++) {
+                const y = 0.22 + f * fh;
+                const scaleF = (b.style === 'modern' && f % 2 === 1) ? 1.08 : 1.0;
+                const body = new THREE.Mesh(new THREE.BoxGeometry(w * scaleF, fh * 0.86, d * scaleF), matWall);
+                body.position.y = y + fh * 0.43;
+                group.add(body);
+
+                const slab = new THREE.Mesh(new THREE.BoxGeometry(w * scaleF + 0.25, fh * 0.14, d * scaleF + 0.25), matSlab);
+                slab.position.y = y + fh * 0.93;
+                group.add(slab);
+
+                const win = new THREE.Mesh(new THREE.BoxGeometry(w * scaleF * 0.65, fh * 0.42, d * scaleF + 0.04), matGlass);
+                win.position.y = y + fh * 0.48;
+                group.add(win);
+
+                // Structural corner columns
+                const cx = (w * scaleF) / 2, cz = (d * scaleF) / 2;
+                [[-cx,-cz],[cx,-cz],[-cx,cz],[cx,cz]].forEach(([px, pz]) => {
+                    const col = new THREE.Mesh(new THREE.BoxGeometry(0.18, fh * 0.9, 0.18), matCol);
+                    col.position.set(px, y + fh * 0.45, pz);
+                    group.add(col);
+                });
+            }
+
+            if (b.style === 'l_shape') {
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, floors * fh * 0.9, d * 0.55), matWall);
+                wing.position.set(w * 0.45, (floors * fh * 0.9) / 2, d * 0.45);
+                group.add(wing);
+            }
+
+            scene.add(group);
+            (function loop() {
+                if (!wrap.classList.contains('hidden')) {
+                    requestAnimationFrame(loop);
+                    group.rotation.y += 0.006;
+                    renderer.render(scene, camera);
+                }
+            })();
+        }
+
+        function toggleAiProceduralXray() {
+            if (!window._aiProcMats) return;
+            window._aiProcXray = !window._aiProcXray;
+            window._aiProcMats.forEach(m => {
+                m.wireframe = window._aiProcXray;
+                m.transparent = window._aiProcXray;
+                m.opacity = window._aiProcXray ? 0.35 : 1.0;
+            });
         }
     </script>
 
@@ -127,7 +229,7 @@
         <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5 px-1">
             <span class="material-symbols-outlined text-sm text-amber-400">architecture</span>
             <span>@(isEn ? "Building Geometry:" : "الشكل الهندسي والمعماري:")</span>
-            <span class="text-[11px] text-emerald-400 font-bold" id="currentStyleLabel">@(isEn ? "Classic Villa" : "فيلا كلاسيكية")</span>
+            <span class="text-[11px] text-[#E8A020] font-bold" id="currentStyleLabel">@(isEn ? "Classic Villa" : "فيلا كلاسيكية")</span>
         </span>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:w-auto">
@@ -138,7 +240,7 @@
             </button>
             <button type="button" onclick="BlockoCalculator.setArchitecturalStyle('modern')" id="arch-btn-modern"
                     class="arch-style-btn px-2.5 py-1.5 rounded-lg border text-xs font-semibold bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500 hover:bg-slate-800 transition-all flex items-center justify-center gap-1 cursor-pointer">
-                <span class="material-symbols-outlined text-sm text-indigo-400">villa</span>
+                <span class="material-symbols-outlined text-sm text-[#E8A020]">villa</span>
                 <span>@(isEn ? "Modern Villa" : "فيلا مودرن")</span>
             </button>
             <button type="button" onclick="BlockoCalculator.setArchitecturalStyle('l_shape')" id="arch-btn-l_shape"
@@ -156,16 +258,16 @@
     </div>
 
     <!-- 2.B Modern Villa Sub-Typology Concepts -->
-    <div id="modernConceptsContainer" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-indigo-950/70 via-slate-950/80 to-slate-900/70 p-2.5 rounded-xl border border-indigo-500/30 shadow-inner">
-        <span class="text-xs font-bold text-indigo-300 flex items-center gap-1.5 px-1">
-            <span class="material-symbols-outlined text-sm text-indigo-400">auto_awesome</span>
+    <div id="modernConceptsContainer" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-indigo-950/70 via-slate-950/80 to-slate-900/70 p-2.5 rounded-xl border border-white/15 shadow-inner">
+        <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5 px-1">
+            <span class="material-symbols-outlined text-sm text-[#E8A020]">auto_awesome</span>
             <span>@(isEn ? "Modern Concept:" : "طراز المودرن المعاصر:")</span>
             <span class="text-[11px] text-amber-400 font-extrabold" id="currentModernConceptLabel">@(isEn ? "Cantilever Portal" : "كابولي معلق فاخر")</span>
         </span>
 
         <div class="grid grid-cols-3 gap-1.5 sm:w-auto">
             <button type="button" onclick="BlockoCalculator.setModernConcept('cantilever')" id="concept-btn-cantilever"
-                    class="concept-style-btn px-3 py-1.5 rounded-lg border text-xs font-bold bg-indigo-600 text-white border-indigo-400 shadow-sm transition-all flex items-center justify-center gap-1 cursor-pointer">
+                    class="concept-style-btn px-3 py-1.5 rounded-lg border text-xs font-bold bg-[#E8A020] text-[#0F172A] text-white border-[#E8A020] shadow-sm transition-all flex items-center justify-center gap-1 cursor-pointer">
                 <span class="material-symbols-outlined text-xs">crop_square</span>
                 <span>@(isEn ? "Cantilever" : "كابولي معلق")</span>
             </button>
@@ -203,7 +305,7 @@
             <button type="button" id="light-btn-night" onclick="BlockoCalculator.setLightingMode('night')"
                     class="light-mode-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[11px] flex items-center gap-1 transition-all cursor-pointer"
                     title="@(isEn ? "Architectural Night LED" : "إضاءة ليلية معمارية LED")">
-                <span class="material-symbols-outlined text-xs text-indigo-400">nightlight</span>
+                <span class="material-symbols-outlined text-xs text-[#E8A020]">nightlight</span>
                 <span>@(isEn ? "Night" : "ليلي")</span>
             </button>
         </div>
@@ -211,7 +313,7 @@
         <!-- Camera Angles -->
         <div class="flex items-center gap-1 flex-wrap" dir="ltr">
             <button type="button" id="cam-btn-front" onclick="BlockoCalculator.setCameraPreset('front')"
-                    class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px] shadow-sm flex items-center gap-1 transition-all cursor-pointer"
+                    class="px-2.5 py-1 rounded-lg bg-[#E8A020] text-[#0F172A] text-white font-bold text-[11px] shadow-sm flex items-center gap-1 transition-all cursor-pointer"
                     title="@(isEn ? "Front Architectural Elevation" : "واجهة أمامية معمارية")">
                 <span class="material-symbols-outlined text-sm">photo_camera_front</span>
                 <span>@(isEn ? "Elevation" : "واجهة")</span>
@@ -231,7 +333,7 @@
             <button type="button" id="droneOrbitBtn" onclick="BlockoCalculator.toggleDroneOrbit()"
                     class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[11px] flex items-center gap-1 transition-all cursor-pointer"
                     title="@(isEn ? "Cinematic Drone 360° Tour" : "جولة درون سينمائية 360°")">
-                <span class="material-symbols-outlined text-sm text-indigo-400">videocam</span>
+                <span class="material-symbols-outlined text-sm text-[#E8A020]">videocam</span>
                 <span>@(isEn ? "Drone 360°" : "درون 360°")</span>
             </button>
         </div>
@@ -243,7 +345,7 @@
         
         <!-- Live HUD Overlay Tag -->
         <div class="absolute top-3 start-3 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-700/80 text-[11px] text-slate-200 flex items-center gap-2 pointer-events-none shadow-md">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="w-2 h-2 rounded-full bg-[#E8A020] "></span>
             <span id="canvasOverlayInfo" class="font-mono truncate max-w-[280px]">Classic Villa • 2 Floors • Ruwaished Stone</span>
         </div>
     </div>
@@ -276,7 +378,7 @@
                 </button>
                 <button type="button" id="quick-finish-Monaqqar" onclick="BlockoCalculator.quickSetFinish('Monaqqar')"
                         class="quick-finish-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 hover:border-slate-600 flex items-center gap-1 transition-all cursor-pointer">
-                    <span class="material-symbols-outlined text-xs text-indigo-400">grain</span>
+                    <span class="material-symbols-outlined text-xs text-[#E8A020]">grain</span>
                     <span>@(isEn ? "Monaqqar" : "منقر هندسي")</span>
                     <span class="text-[9px] text-amber-300 font-mono">+2.2</span>
                 </button>
@@ -292,14 +394,14 @@
         <!-- Quick Stone Quarry Selector Chips -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
             <div class="flex items-center gap-1.5 text-xs font-bold text-slate-300">
-                <span class="material-symbols-outlined text-sm text-indigo-400">diamond</span>
+                <span class="material-symbols-outlined text-sm text-[#E8A020]">diamond</span>
                 <span>@(isEn ? "Quarry Type:" : "نوع الحجر والمحجر:")</span>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" id="quick-stone-Natural_Ruwaished" onclick="BlockoCalculator.quickSetStone('Natural_Ruwaished')"
-                        class="quick-stone-chip px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-400 shadow-sm flex items-center gap-1 transition-all cursor-pointer">
+                        class="quick-stone-chip px-3 py-1 rounded-lg text-xs font-bold bg-[#E8A020] text-[#0F172A] text-white border border-[#E8A020] shadow-sm flex items-center gap-1 transition-all cursor-pointer">
                     <span>@(isEn ? "Ruwaished Class A" : "رويشد نخب أول")</span>
-                    <span class="text-[9px] text-indigo-200 font-mono">18.5 د.أ</span>
+                    <span class="text-[9px] text-[#0F172A] font-mono">18.5 د.أ</span>
                 </button>
                 <button type="button" id="quick-stone-Natural_Maan" onclick="BlockoCalculator.quickSetStone('Natural_Maan')"
                         class="quick-stone-chip px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 hover:border-slate-600 flex items-center gap-1 transition-all cursor-pointer">

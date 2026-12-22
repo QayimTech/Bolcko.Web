@@ -1,0 +1,86 @@
+@{
+    var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-1 rounded-md">
+                @(isArabic ? "منظومة الأعمال" : "B2B Ecosystem")
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-3">
+                @(isArabic ? "منظومة الأعمال والتمويل الإنشائي" : "Enterprise Supply & Financing Ecosystem")
+            </h2>
+        </div>
+        <a href="/ai" class="text-xs font-bold text-[#0F172A] hover:text-[#E8A020] inline-flex items-center gap-1 transition-colors">
+            <span>@(isArabic ? "استكشف بنية الذكاء الاصطناعي" : "Explore AI Architecture")</span>
+            <span class="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <!-- Card 1: Contractors & Murabaha (7 cols) -->
+        <a href="/Shop/Financing/ContractorJoin" class="md:col-span-7 bg-white border border-[#E2E8F0] hover:border-[#0F172A]/30 rounded-xl p-6 transition-colors flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] text-[11px] font-bold">
+                        @(isArabic ? "بوابة المقاولين" : "Contractors")
+                    </span>
+                    <h3 class="text-lg font-bold text-[#0F172A]">@(isArabic ? "توريد المشاريع وتمويل المرابحة" : "Project Procurement & Murabaha Credit")</h3>
+                    <p class="text-sm text-[#475569] leading-relaxed">
+                        @(isArabic ? "جداول كميات ذكية، تسعير جملة مباشر من المصانع، وتسهيلات سداد متوافقة مع الشريعة." : "AI-generated BOQs, factory-direct bulk pricing, and Sharia-compliant payment terms.")
+                    </p>
+                </div>
+                <span class="material-symbols-outlined text-2xl text-[#0F172A] bg-[#F1F5F9] p-3 rounded-lg shrink-0">engineering</span>
+            </div>
+        </a>
+
+        <!-- Card 2: Institutional Partnerships (5 cols) -->
+        <a href="/Invest" class="md:col-span-5 bg-[#0F172A] border border-[#1E293B] hover:border-[#E8A020]/50 rounded-xl p-6 transition-colors flex flex-col justify-between gap-4 text-white">
+            <div class="flex items-start justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded bg-[#E8A020] text-[#0F172A] text-[11px] font-black">
+                        @(isArabic ? "شراكات مؤسسية" : "Institutional")
+                    </span>
+                    <h3 class="text-lg font-bold text-[#F8FAFC]">@(isArabic ? "الشراكات والتمويل المؤسسي" : "Institutional Partnerships")</h3>
+                    <p class="text-sm text-[#CBD5E1] leading-relaxed">
+                        @(isArabic ? "تعاون استراتيجي مع البنوك والمؤسسات المالية لتمويل سلاسل إمداد البناء." : "Strategic supply-chain financing partnerships with financial institutions.")
+                    </p>
+                </div>
+                <span class="material-symbols-outlined text-2xl text-[#E8A020] bg-[#1E293B] p-3 rounded-lg shrink-0">handshake</span>
+            </div>
+        </a>
+
+        <!-- Card 3: Verified Suppliers (5 cols) -->
+        <a href="/Vendor/Join" class="md:col-span-5 bg-white border border-[#E2E8F0] hover:border-[#0F172A]/30 rounded-xl p-6 transition-colors flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[11px] font-bold">
+                        @(isArabic ? "المصانع والموردين" : "Suppliers")
+                    </span>
+                    <h3 class="text-lg font-bold text-[#0F172A]">@(isArabic ? "بوابة المصانع والموردين" : "Verified Factories & Suppliers")</h3>
+                    <p class="text-sm text-[#475569] leading-relaxed">
+                        @(isArabic ? "أتمتة الكتالوج بالرؤية الحاسوبية والوصول المباشر لطلبات المشاريع." : "Computer-vision catalog onboarding and direct access to contractor RFQs.")
+                    </p>
+                </div>
+                <span class="material-symbols-outlined text-2xl text-[#0F172A] bg-[#F1F5F9] p-3 rounded-lg shrink-0">factory</span>
+            </div>
+        </a>
+
+        <!-- Card 4: 3PL Heavy Logistics (7 cols) -->
+        <a href="/Delivery/Account/Register" class="md:col-span-7 bg-white border border-[#E2E8F0] hover:border-[#0F172A]/30 rounded-xl p-6 transition-colors flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0] text-[11px] font-bold">
+                        @(isArabic ? "النقل واللوجستيات 3PL" : "3PL Logistics")
+                    </span>
+                    <h3 class="text-lg font-bold text-[#0F172A]">@(isArabic ? "أسطول النقل الثقيل والتتبع المباشر" : "Heavy Fleet & Route Optimization")</h3>
+                    <p class="text-sm text-[#475569] leading-relaxed">
+                        @(isArabic ? "توجيه ذكي للشاحنات، تسعير ديناميكي حسب المسافة، وتأكيد استلام إلكتروني في موقع العمل." : "Smart route matching, distance-based pricing, and digital e-POD at the job site.")
+                    </p>
+                </div>
+                <span class="material-symbols-outlined text-2xl text-[#0F172A] bg-[#F1F5F9] p-3 rounded-lg shrink-0">local_shipping</span>
+            </div>
+        </a>
+    </div>
+</section>

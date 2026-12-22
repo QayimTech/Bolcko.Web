@@ -3,7 +3,11 @@
     ViewData["Title"] = SharedLocalizer["ShoppingCartTitle"];
 }
 
-<main class="max-w-7xl mx-auto px-6 py-12 text-start">
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-start">
+    @{
+        ViewData["BreadcrumbTitle"] = SharedLocalizer["ShoppingCartTitle"];
+    }
+    <partial name="~/Areas/Shop/Views/Shared/Partials/_PageHeader.cshtml" />
 
     @* CSRF token for AJAX *@
     <form id="ajaxTokenForm">@Html.AntiForgeryToken()</form>
@@ -24,9 +28,9 @@
         </div>
     }
 
-    <header class="mb-12 border-e-4 border-primary-container pe-6">
-        <h1 class="font-headline-xl text-on-surface uppercase mb-2">@SharedLocalizer["ShoppingCartTitle"]</h1>
-        <p id="cart-item-count-text" class="font-body-lg text-secondary">
+    <header class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-1">@SharedLocalizer["ShoppingCartTitle"]</h1>
+        <p id="cart-item-count-text" class="text-sm text-[#64748B]">
             @string.Format(SharedLocalizer["CartItemCount"], Model.TotalItems)
         </p>
     </header>

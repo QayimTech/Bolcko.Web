@@ -2,522 +2,133 @@
 @{
     var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
     var isRtl = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-    ViewData["Title"] = isArabic 
-        ? "بوابة المستثمرين | تمويل مواد البناء بالمرابحة الإسلامية"
-        : "Investor Portal | Sharia-Compliant Construction Material Financing";
+    ViewData["Title"] = isArabic
+        ? "الشراكات المؤسسية والتمويل الإنشائي | BLOCKO"
+        : "Institutional Partnerships & Supply Financing | BLOCKO";
     Layout = "~/Areas/Shop/Views/Shared/_Layout.cshtml";
-
-    Func<string, string> getCityName = city => {
-        if (isArabic || string.IsNullOrWhiteSpace(city)) return city ?? "";
-        return city.Trim() switch {
-            "عمان" => "Amman",
-            "الزرقاء" => "Zarqa",
-            "إربد" => "Irbid",
-            "العقبة" => "Aqaba",
-            "المفرق" => "Mafraq",
-            "معان" => "Maan",
-            "البلقاء" or "السلط" => "Salt / Balqa",
-            "مادبا" => "Madaba",
-            "الكرك" => "Karak",
-            "الطفيلة" => "Tafila",
-            "عجلون" => "Ajloun",
-            "جرش" => "Jerash",
-            _ => city
-        };
-    };
 }
 
-<div class="min-h-screen bg-[#0B0F19] text-slate-100 selection:bg-amber-500 selection:text-black font-sans text-start" dir="@(isRtl ? "rtl" : "ltr")">
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-32 border-b border-white/5 bg-gradient-to-b from-[#111726] via-[#0D111A] to-[#0B0F19]">
-        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#E8A020_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"></div>
-        <div class="absolute top-1/4 start-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="text-center max-w-4xl mx-auto">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs sm:text-sm font-black mb-6">
-                    <span class="material-symbols-outlined text-[18px]">handshake</span>
-                    <span>@(isArabic ? "شراكات التوريد والتمويل المؤسسي • BLOCKO" : "Institutional Supply & Partnership Inquiries • BLOCKO")</span>
+<div class="min-h-screen bg-[#F8FAFC] py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-start" style="background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 24px 24px;" dir="@(isRtl ? "rtl" : "ltr")">
+    <div class="max-w-4xl mx-auto space-y-10">
+        @{ ViewData["BreadcrumbTitle"] = isArabic ? "الشراكات المؤسسية" : "Institutional Partnerships"; }
+        <partial name="~/Areas/Shop/Views/Shared/Partials/_BusinessHubHeader.cshtml" />
+
+        <!-- Centered Ramp-Style Qualifier Card -->
+        <div class="max-w-2xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="text-center space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#E8A020]"></span>
+                    <span>@(isArabic ? "الشراكات المؤسسية والتمويل الإنشائي" : "INSTITUTIONAL PARTNERSHIPS")</span>
                 </div>
-                
-                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight mb-6">
-                    @(isArabic ? "شراكات" : "Partner with") <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-200 to-amber-500">@(isArabic ? "سلاسل إمداد البناء الذكية" : "AI-Powered Construction Supply")</span>
+                <h1 class="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
+                    @(isArabic ? "شراكات التوريد والتمويل المؤسسي" : "Partner with BLOCKO")
                 </h1>
-                
-                <p class="text-base sm:text-xl text-slate-300 font-medium leading-relaxed max-w-3xl mx-auto mb-10">
-                    @(isArabic 
-                        ? "منظومة فنتك متطورة لتمويل صفقات توريد وتجارة مواد الإنشاءات (حديد، أسمنت، خرسانة) بنظام المرابحة الإسلامية والقبض الحكمي المعتمد، مضمونة بسندات لأمر وتدقيق ائتماني موثق." 
-                        : "Advanced FinTech ecosystem for financing construction material transactions (Steel, Cement, Ready-mix Concrete) via Islamic Murabaha & verified constructive possession, secured by promissory notes and certified credit audits.")
+                <p class="text-sm text-[#475569] leading-relaxed">
+                    @(isArabic
+                        ? "نعمل مع المصانع والمؤسسات المالية لتطوير سلاسل إمداد مواد البناء عبر الذكاء الاصطناعي وتقدير الكميات (AI BOQ)."
+                        : "Collaborate with BLOCKO to modernize construction supply chains with AI BOQ and asset-backed procurement.")
                 </p>
-                
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    @if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Investor") || User.IsInRole("SuperAdmin") || User.IsInRole("Admin")))
-                    {
-                        <a href="/Shop/Financing/InvestorDashboard" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-base shadow-[0_10px_30px_rgba(16,185,129,0.3)] hover:shadow-[0_15px_40px_rgba(16,185,129,0.4)] hover:scale-[1.02] transition-all flex items-center justify-center gap-3">
-                            <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
-                            <span>@(isArabic ? "لوحة تحكم محفظتي الاستثمارية" : "My Investment Portfolio")</span>
-                        </a>
-                    }
-                    else if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <a href="/Shop/Financing/InvestorJoin" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#E8A020] to-amber-500 text-slate-950 font-black text-base shadow-[0_10px_30px_rgba(232,160,32,0.3)] hover:shadow-[0_15px_40px_rgba(232,160,32,0.4)] hover:scale-[1.02] transition-all flex items-center justify-center gap-3">
-                            <span class="material-symbols-outlined text-[22px]">verified</span>
-                            <span>@(isArabic ? "ترقية حسابك إلى مستثمر معتمد" : "Upgrade to Verified Investor")</span>
-                        </a>
-                    }
-                    else
-                    {
-                        <a href="/Shop/Financing/InvestorJoin" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#E8A020] to-amber-500 text-slate-950 font-black text-base shadow-[0_10px_30px_rgba(232,160,32,0.3)] hover:shadow-[0_15px_40px_rgba(232,160,32,0.4)] hover:scale-[1.02] transition-all flex items-center justify-center gap-3">
-                            <span class="material-symbols-outlined text-[22px]">how_to_reg</span>
-                            <span>@(isArabic ? "سجل كمستثمر معتمد الآن" : "Register as Verified Investor")</span>
-                        </a>
-                    }
-                    
-                    <a href="#roi-calculator" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold text-base border border-white/10 transition-all flex items-center justify-center gap-2">
-                        <span class="material-symbols-outlined text-[20px]">calculate</span>
-                        <span>@(isArabic ? "احسب عوائدك التقديرية" : "Calculate Estimated Yield")</span>
-                    </a>
-                </div>
-
-                <!-- Prominent Sign In for Existing Investors -->
-                @if (User.Identity?.IsAuthenticated != true)
-                {
-                    <div class="mt-5 flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400">
-                        <span>@(isArabic ? "لديك حساب مستثمر معتمد بالفعل؟" : "Already an approved investor?")</span>
-                        <a href="/Shop/Account/Login?returnUrl=/Shop/Financing/InvestorDashboard" class="text-amber-400 hover:text-amber-300 font-bold underline inline-flex items-center gap-1 transition-colors">
-                            <span>@(isArabic ? "تسجيل الدخول لمحفظتك الاستثمارية" : "Sign In to Your Portfolio")</span>
-                            <span class="material-symbols-outlined text-[16px] rtl:-scale-x-100">login</span>
-                        </a>
-                    </div>
-                }
             </div>
 
-            <!-- Fast Metrics Bar -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 lg:mt-24">
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
-                    <p class="text-2xl sm:text-3xl font-black text-amber-400 mb-1">10% - 14%</p>
-                    <p class="text-xs sm:text-sm text-slate-400 font-medium">@(isArabic ? "معدل العائد السنوي المتوقع (IRR)" : "Expected Annual Return (IRR)")</p>
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
-                    <p class="text-2xl sm:text-3xl font-black text-emerald-400 mb-1">@(isArabic ? "30 - 120 يوم" : "30 - 120 Days")</p>
-                    <p class="text-xs sm:text-sm text-slate-400 font-medium">@(isArabic ? "فترات استرداد سريعة للسيولة" : "Rapid Liquidity Turnaround")</p>
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
-                    <p class="text-2xl sm:text-3xl font-black text-sky-400 mb-1">100%</p>
-                    <p class="text-xs sm:text-sm text-slate-400 font-medium">@(isArabic ? "مطابقة الشريعة والقبض الشرعي" : "Sharia Compliant & Constructive Possession")</p>
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
-                    <p class="text-2xl sm:text-3xl font-black text-purple-400 mb-1">@(isArabic ? "0% تسييل وهمي" : "0% Synthetic Liquidation")</p>
-                    <p class="text-xs sm:text-sm text-slate-400 font-medium">@(isArabic ? "أصول وبضائع حقيقية وموثقة موقعياً" : "Physical Site-Verified Goods & Assets")</p>
-                </div>
+            <!-- Single Key Input -->
+            <div>
+                <label for="partnerEntityInput" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    @(isArabic ? "اسم المؤسسة أو الشركة" : "Institution or Company Name")
+                </label>
+                <input id="partnerEntityInput" type="text" placeholder="@(isArabic ? "مثال: البنك الإسلامي / شركة التوريد..." : "e.g., Jordan Islamic Bank / Supply Corp...")" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] focus:ring-2 focus:ring-[#E8A020] focus:border-transparent outline-none transition" />
             </div>
-        </div>
-    </section>
 
-    <!-- Interactive ROI Calculator -->
-    <section id="roi-calculator" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-12">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold mb-3">
-                <span class="material-symbols-outlined text-[16px]">finance_mode</span>
-                <span>@(isArabic ? "محاكي العوائد الاستثمارية التفاعلي" : "Interactive Yield Simulator")</span>
-            </div>
-            <h2 class="text-2xl sm:text-4xl font-black text-white mb-4">@(isArabic ? "احسب أرباحك وتدفقاتك النقدية بدقة" : "Simulate Yields & Cash Flows Accurately")</h2>
-            <p class="text-slate-400 text-sm sm:text-base">
-                @(isArabic 
-                    ? "تحكم في حجم رأس المال المستثمر ومدة الصفقات لمعرفة العائد الربحي التقديري ومواعيد التوزيعات." 
-                    : "Adjust invested capital and turnover duration to project your estimated yield and payout schedule.")
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <!-- Controls Card -->
-            <div class="lg:col-span-7 bg-[#131A29] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
-                <!-- Capital Slider -->
-                <div class="mb-8">
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="text-sm font-bold text-slate-200">@(isArabic ? "حجم رأس المال المخصص للاستثمار:" : "Allocated Capital Amount:")</label>
-                        <span class="text-xl sm:text-2xl font-black text-amber-400 bg-amber-500/10 px-4 py-1 rounded-xl border border-amber-500/20" id="calc-amount-display">25,000 @(isArabic ? "د.أ" : "JOD")</span>
-                    </div>
-                    <input type="range" id="calc-amount" min="5000" max="250000" step="5000" value="25000"
-                           class="w-full h-3 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#E8A020]" />
-                    <div class="flex justify-between text-[11px] text-slate-500 mt-2 font-bold">
-                        <span>@(isArabic ? "5,000 د.أ (الحد الأدنى)" : "5,000 JOD (Minimum)")</span>
-                        <span>@(isArabic ? "100,000 د.أ" : "100,000 JOD")</span>
-                        <span>@(isArabic ? "250,000+ د.أ" : "250,000+ JOD")</span>
-                    </div>
-                </div>
-
-                <!-- Duration / Tenure Selector -->
-                <div class="mb-8">
-                    <label class="text-sm font-bold text-slate-200 block mb-3">@(isArabic ? "متوسط مدة الصفقات والدوران:" : "Average Deal Tenure & Turnover:")</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <button type="button" class="tenure-btn active py-3 px-3 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs sm:text-sm text-center transition-all" data-months="3">
-                            @(isArabic ? "3 أشهر (90 يوم)" : "3 Months (90 Days)")
-                        </button>
-                        <button type="button" class="tenure-btn py-3 px-3 rounded-2xl bg-white/5 text-slate-300 border border-white/5 hover:bg-white/10 font-bold text-xs sm:text-sm text-center transition-all" data-months="6">
-                            @(isArabic ? "6 أشهر (180 يوم)" : "6 Months (180 Days)")
-                        </button>
-                        <button type="button" class="tenure-btn py-3 px-3 rounded-2xl bg-white/5 text-slate-300 border border-white/5 hover:bg-white/10 font-bold text-xs sm:text-sm text-center transition-all" data-months="9">
-                            @(isArabic ? "9 أشهر (270 يوم)" : "9 Months (270 Days)")
-                        </button>
-                        <button type="button" class="tenure-btn py-3 px-3 rounded-2xl bg-white/5 text-slate-300 border border-white/5 hover:bg-white/10 font-bold text-xs sm:text-sm text-center transition-all" data-months="12">
-                            @(isArabic ? "12 شهر (سنة كاملة)" : "12 Months (Full Year)")
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Annual Yield APR Slider -->
-                <div class="mb-6">
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="text-sm font-bold text-slate-200">@(isArabic ? "معدل الربح السنوي المستهدف (APR):" : "Target Annual Profit Rate (APR):")</label>
-                        <span class="text-lg font-black text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-xl border border-emerald-500/20" id="calc-rate-display">12.0%</span>
-                    </div>
-                    <input type="range" id="calc-rate" min="10" max="15" step="0.5" value="12"
-                           class="w-full h-3 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" />
-                    <div class="flex justify-between text-[11px] text-slate-500 mt-2 font-bold">
-                        <span>@(isArabic ? "10.0% (صفقات ممتازة A+)" : "10.0% (Prime A+ Tenders)")</span>
-                        <span>@(isArabic ? "12.5% (متوسط السوق)" : "12.5% (Market Average)")</span>
-                        <span>@(isArabic ? "15.0% (عطاءات خاصة)" : "15.0% (Specialized Tenders)")</span>
-                    </div>
-                </div>
-
-                <!-- Auto-Reinvestment Toggle -->
-                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[20px]">autorenew</span>
-                        </div>
+            <!-- 2x2 Tactile Track Selector -->
+            <div class="space-y-2">
+                <span class="block text-xs font-semibold text-[#0F172A]">
+                    @(isArabic ? "اختر مسار الشراكة المطلوب:" : "Select your partnership track:")
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="investTrackGrid">
+                    <button type="button" data-track="murabaha" class="track-pill text-start p-3.5 rounded-xl border-2 border-[#0F172A] bg-[#F8FAFC] transition flex items-start gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-[#E8A020] shrink-0 mt-0.5">account_balance</span>
                         <div>
-                            <p class="text-xs font-bold text-white">@(isArabic ? "تفعيل إعادة الاستثمار التلقائي (Auto-Reinvest)" : "Enable Auto-Reinvestment")</p>
-                            <p class="text-[10px] text-slate-400">@(isArabic ? "توظيف الأرباح المستلمة فورياً لتحقيق العائد المركب الأقصى" : "Instantly deploy earned returns to achieve maximum compound growth")</p>
+                            <div class="text-xs font-bold text-[#0F172A]">@(isArabic ? "تمويل المرابحة الإنشائي" : "Murabaha Credit Pool")</div>
+                            <div class="text-[11px] text-[#64748B] mt-0.5">@(isArabic ? "تمويل مواد بناء متوافق مع الشريعة" : "Sharia-compliant material financing")</div>
                         </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="calc-compound" class="sr-only peer" checked>
-                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#E8A020]"></div>
-                    </label>
+                    </button>
+                    <button type="button" data-track="factoring" class="track-pill text-start p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition flex items-start gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-[#64748B] shrink-0 mt-0.5">factory</span>
+                        <div>
+                            <div class="text-xs font-bold text-[#0F172A]">@(isArabic ? "تحالفات المصانع والموردين" : "Supplier & Mill Alliances")</div>
+                            <div class="text-[11px] text-[#64748B] mt-0.5">@(isArabic ? "عقود توريد طويلة الأمد" : "Long-term wholesale supply")</div>
+                        </div>
+                    </button>
+                    <button type="button" data-track="escrow" class="track-pill text-start p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition flex items-start gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-[#64748B] shrink-0 mt-0.5">verified_user</span>
+                        <div>
+                            <div class="text-xs font-bold text-[#0F172A]">@(isArabic ? "حسابات الضمان للمشاريع" : "Project Escrow Integration")</div>
+                            <div class="text-[11px] text-[#64748B] mt-0.5">@(isArabic ? "تسويات آمنة مرتبطة بالتسليم" : "Milestone-verified payouts")</div>
+                        </div>
+                    </button>
+                    <button type="button" data-track="ai-data" class="track-pill text-start p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition flex items-start gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-[#64748B] shrink-0 mt-0.5">analytics</span>
+                        <div>
+                            <div class="text-xs font-bold text-[#0F172A]">@(isArabic ? "بيانات السوق و AI BOQ" : "AI BOQ & Market Intelligence")</div>
+                            <div class="text-[11px] text-[#64748B] mt-0.5">@(isArabic ? "ربط برمجي وتقدير كميات" : "Enterprise API & pricing feed")</div>
+                        </div>
+                    </button>
                 </div>
             </div>
 
-            <!-- Results Summary Card -->
-            <div class="lg:col-span-5 bg-gradient-to-b from-[#192236] to-[#121826] border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden">
-                <div class="absolute -top-12 -end-12 w-40 h-40 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
-
-                <h3 class="text-lg font-black text-white border-b border-white/10 pb-4 mb-6 flex items-center justify-between">
-                    <span>@(isArabic ? "ملخص العوائد المتوقعة" : "Projected Returns Summary")</span>
-                    <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg">@(isArabic ? "تقديري استرشادي" : "Indicative Projection")</span>
-                </h3>
-
-                <div class="space-y-4 mb-8">
-                    <div class="flex justify-between items-center p-3.5 rounded-2xl bg-white/5 border border-white/5">
-                        <span class="text-xs sm:text-sm text-slate-300 font-medium">@(isArabic ? "صافي الأرباح المتوقعة:" : "Estimated Net Profit:")</span>
-                        <span class="text-lg sm:text-xl font-black text-emerald-400" id="res-profit">750 @(isArabic ? "د.أ" : "JOD")</span>
-                    </div>
-
-                    <div class="flex justify-between items-center p-3.5 rounded-2xl bg-white/5 border border-white/5">
-                        <span class="text-xs sm:text-sm text-slate-300 font-medium">@(isArabic ? "إجمالي المبلغ المسترد:" : "Total Payout Amount:")</span>
-                        <span class="text-lg sm:text-xl font-black text-white" id="res-total">25,750 @(isArabic ? "د.أ" : "JOD")</span>
-                    </div>
-
-                    <div class="flex justify-between items-center p-3.5 rounded-2xl bg-white/5 border border-white/5">
-                        <span class="text-xs sm:text-sm text-slate-300 font-medium">@(isArabic ? "التدفق الربحي الشهري:" : "Monthly Profit Flow:")</span>
-                        <span class="text-base sm:text-lg font-bold text-sky-400" id="res-monthly">250 @(isArabic ? "د.أ / شهر" : "JOD / mo")</span>
-                    </div>
-
-                    <div class="flex justify-between items-center p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-                        <span class="text-xs sm:text-sm text-amber-300 font-bold">@(isArabic ? "معدل العائد الداخلي الفعلي (IRR):" : "Effective IRR:")</span>
-                        <span class="text-lg font-black text-amber-400" id="res-irr">12.55%</span>
-                    </div>
-                </div>
-
-                <a href="/Shop/Financing/InvestorJoin" class="w-full py-4 rounded-2xl bg-[#E8A020] hover:bg-amber-400 text-slate-950 font-black text-center text-sm sm:text-base transition-all shadow-lg block">
-                    @(isArabic ? "ابدأ الاستثمار وتفعيل المحفظة" : "Start Investing & Activate Portfolio")
+            <!-- Primary CTA -->
+            <div class="space-y-2.5 pt-2">
+                <a id="investProceedBtn" href="/Shop/Home/Contact?topic=institutional" class="w-full h-11 px-6 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+                    <span>@(isArabic ? "متابعة طلب الشراكة المؤسسية" : "Continue to Institutional Inquiry")</span>
+                    <span class="material-symbols-outlined text-[16px] rtl:rotate-180">arrow_forward</span>
                 </a>
-
-                <p class="text-[10px] text-slate-400 text-center mt-3 leading-tight">
-                    @(isArabic 
-                        ? "* الحسابات مبنية على متوسط أرباح المرابحة ونظام التوزيع الدوري وتخضع لشروط عقود الوكالة المعتمدة." 
-                        : "* Projections are based on average Murabaha returns and periodic distribution schedules subject to agency contracts.")
+                <p class="text-center text-[11px] text-[#64748B]">
+                    @(isArabic
+                        ? "جميع الشراكات تخضع للتدقيق المؤسسي والامتثال التنظيمي في المملكة الأردنية الهاشمية."
+                        : "All institutional partnerships are subject to corporate KYC and regulatory compliance.")
                 </p>
             </div>
         </div>
-    </section>
 
-    <!-- Guarantees & Risk Management -->
-    <section class="py-16 bg-[#0E131F] border-t border-b border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-16">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 text-xs font-bold mb-3">
-                    <span class="material-symbols-outlined text-[16px]">security</span>
-                    <span>@(isArabic ? "شبكة الحماية والضمانات الثلاثية" : "Triple-Tier Protection Network")</span>
-                </div>
-                <h2 class="text-2xl sm:text-4xl font-black text-white mb-4">@(isArabic ? "أموالك محمية بأصول مادية وسندات قانونية" : "Capital Protected by Tangible Assets & Legal Instruments")</h2>
-                <p class="text-slate-400 text-sm sm:text-base">
-                    @(isArabic 
-                        ? "نحن لا نقرض أموالاً نقدية، بل نشتري مواد بناء حقيقية ونسلمها بموقع العمل وفق تدقيق ائتماني صارم." 
-                        : "We do not lend cash; we purchase verified building materials and deliver them on-site under strict credit governance.")
-                </p>
+        <!-- Supporting 3-Column Bento Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="text-xs font-semibold text-[#64748B] uppercase tracking-wider">@(isArabic ? "الامتثال الشرعي" : "COMPLIANCE")</div>
+                <div class="text-xl font-bold text-[#0F172A] mt-1 tabular-nums">100% Murabaha</div>
+                <p class="text-xs text-[#475569] mt-1">@(isArabic ? "هيكلة تمويل إسلامية معتمدة على الأصول" : "Asset-backed Sharia-compliant structure")</p>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Guarantee 1 -->
-                <div class="p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-amber-500/40 transition-all relative group">
-                    <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-6 text-3xl font-black">
-                        <span class="material-symbols-outlined text-[32px]">gavel</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-3">@(isArabic ? "1. سندات لأمر قضائية وتنفيذية" : "1. Enforceable Legal Promissory Notes")</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">
-                        @(isArabic 
-                            ? "توقيع سندات لأمر إلكترونية معتمدة قابلة للتنفيذ المباشر لدى دوائر التنفيذ القضائي تغطي أصل التمويل وهامش المرابحة بالكامل." 
-                            : "Execution of certified digital promissory notes directly enforceable by judicial execution courts covering the full principal and Murabaha margin.")
-                    </p>
-                </div>
-
-                <!-- Guarantee 2 -->
-                <div class="p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-sky-500/40 transition-all relative group">
-                    <div class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center mb-6 text-3xl font-black">
-                        <span class="material-symbols-outlined text-[32px]">pin_drop</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-3">@(isArabic ? "2. إثبات التسليم الرقمي (GPS POD)" : "2. Digital Proof of Delivery (GPS e-POD)")</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">
-                        @(isArabic 
-                            ? "لا يتم صرف مستحقات التوريد إلا بعد توثيق وصول الشاحنات لموقع المقاول عبر البصمة الجغرافية وصور المواد المفرغة وتوقيع المهندس." 
-                            : "Disbursement occurs only after geotagged truck delivery confirmation, site offloading photos, and supervising engineer digital sign-off.")
-                    </p>
-                </div>
-
-                <!-- Guarantee 3 -->
-                <div class="p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-emerald-500/40 transition-all relative group">
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-6 text-3xl font-black">
-                        <span class="material-symbols-outlined text-[32px]">query_stats</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-3">@(isArabic ? "3. الاستعلام الائتماني (CRIF Jordan)" : "3. Credit Bureau Audits (CRIF Jordan)")</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">
-                        @(isArabic 
-                            ? "فحص السجل الائتماني للمقاول وملاءته المالية عبر شركة كريف الأردن وتحديد سقف ائتماني دقيق قبل قبول أي عطاء." 
-                            : "Rigorous contractor solvency assessment and credit history scoring through CRIF Jordan prior to any tender approval.")
-                    </p>
-                </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="text-xs font-semibold text-[#64748B] uppercase tracking-wider">@(isArabic ? "دقة الكميات" : "AI PRECISION")</div>
+                <div class="text-xl font-bold text-[#0F172A] mt-1 tabular-nums">AI BOQ + 3D</div>
+                <p class="text-xs text-[#475569] mt-1">@(isArabic ? "تقدير هندسي آلي وفق الكود الأردني" : "Automated engineering quantity takeoffs")</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <div class="text-xs font-semibold text-[#64748B] uppercase tracking-wider">@(isArabic ? "التسويات" : "SETTLEMENT")</div>
+                <div class="text-xl font-bold text-[#0F172A] mt-1 tabular-nums">Escrow Verified</div>
+                <p class="text-xs text-[#475569] mt-1">@(isArabic ? "إطلاق الدفعات بعد التحقق من التوريد" : "Payouts released upon verified delivery")</p>
             </div>
         </div>
-    </section>
 
-    <!-- Sharia Compliance & Possession Flow -->
-    <section class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-gradient-to-br from-[#151D2E] to-[#101624] border border-white/10 rounded-3xl p-8 sm:p-12 shadow-2xl">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div class="lg:col-span-7">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold mb-4">
-                        <span class="material-symbols-outlined text-[16px]">verified_user</span>
-                        <span>@(isArabic ? "معايير الأيوفي (AAOIFI) والرقابة الشرعية" : "AAOIFI Standards & Sharia Governance")</span>
-                    </div>
-                    <h2 class="text-2xl sm:text-4xl font-black text-white mb-6">@(isArabic ? "القبض والتملك الحقيقي للمواد قبل بيعها" : "Actual Possession & Title Ownership Prior to Resale")</h2>
-                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                        @(isArabic 
-                            ? "تعتمد منصة بلكو هيكل المرابحة الشرعية الحقيقية؛ حيث يقوم المستثمر (أو المنصة كوكيل بالاستثمار) بشراء مواد البناء من المورد المعتمد وتملكها وقبضها حكماً أو فعلياً، ثم إعادة بيعها للمقاول بربح معلوم وأقساط ميسرة." 
-                            : "Block-O employs authentic Islamic Murabaha structures: the investor (or platform as investment agent) acquires verified title and constructive possession of materials from suppliers before executing resale to approved contractors at transparent cost-plus terms.")
-                    </p>
-                    <div class="space-y-3 text-sm text-slate-300 font-medium">
-                        <div class="flex items-center gap-3">
-                            <span class="material-symbols-outlined text-emerald-400 text-[20px]">check_circle</span>
-                            <span>@(isArabic ? "عقد وكالة شرعية إلكتروني موثق لكل عملية تمويل." : "Documented digital Sharia agency (Wakala) agreement for every transaction.")</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="material-symbols-outlined text-emerald-400 text-[20px]">check_circle</span>
-                            <span>@(isArabic ? "إصدار إشعار تملك وقبض حكمي وتعيين البضاعة في المستودع." : "Issuance of constructive possession notices and physical warehouse lot earmarking.")</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="material-symbols-outlined text-emerald-400 text-[20px]">check_circle</span>
-                            <span>@(isArabic ? "تحريم بيع العينة أو الفائدة الربوية؛ الربح ناتج عن التجارة الحقيقية." : "Absolute prohibition of synthetic rollover or usury; returns stem from physical commerce.")</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-5 bg-white/5 border border-white/10 rounded-2xl p-6 text-center">
-                    <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4">
-                        <span class="material-symbols-outlined text-[36px]">menu_book</span>
-                    </div>
-                    <h4 class="text-lg font-bold text-white mb-2">@(isArabic ? "اعتماد الهيئة الشرعية" : "Sharia Board Certification")</h4>
-                    <p class="text-xs text-slate-400 leading-relaxed mb-6">
-                        @(isArabic 
-                            ? "تمت مراجعة واعتماد عقود الوكالة ونماذج المرابحة والقبض الحكمي من قبل هيئة رقابة شرعية متخصصة في المعاملات المالية الإسلامية." 
-                            : "Agency contracts, Murabaha workflows, and constructive possession frameworks are reviewed and certified by specialized Islamic finance scholars.")
-                    </p>
-                    <a href="/Shop/Financing/InvestorJoin" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition-all border border-white/10 block">
-                        @(isArabic ? "انضم لمنظومة التمويل الإسلامي" : "Join Islamic Financing System")
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Active Deals Teaser -->
-    @if (Model != null && Model.Any())
-    {
-        <section class="py-16 bg-[#0D111A] border-t border-white/5">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-col sm:flex-row items-center justify-between mb-10 gap-4">
-                    <div>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white">@(isArabic ? "فرص تمويلية نشطة ومتاحة الآن" : "Active Financing Deals Available Now")</h2>
-                        <p class="text-slate-400 text-sm mt-1">@(isArabic ? "عطاءات مواد بناء قيد الانتظار لمقاولين معتمدين جاهزة للتمويل الفوري." : "Pending construction material tenders from verified contractors ready for immediate deployment.")</p>
-                    </div>
-                    <a href="/Shop/Financing" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-amber-400 font-bold text-sm border border-amber-500/30 transition-all flex items-center gap-2">
-                        <span>@(isArabic ? "تصفح كافة العطاءات" : "Browse All Tenders")</span>
-                        <span class="material-symbols-outlined text-[16px] rtl:-scale-x-100">arrow_forward</span>
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    @foreach (var tender in Model.Take(3))
-                    {
-                        <div class="bg-[#151B28] border border-white/10 rounded-2xl p-6 hover:border-amber-500/40 transition-all flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between mb-4">
-                                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                        @(isArabic ? "تصنيف المقاول: A+" : "Contractor Grade: A+")
-                                    </span>
-                                    <span class="text-xs text-slate-400 font-mono">@tender.TrackingCode</span>
-                                </div>
-                                <h3 class="text-lg font-bold text-white mb-2 line-clamp-1">@tender.ProjectTitle</h3>
-                                <p class="text-xs text-slate-400 mb-4 flex items-center gap-1.5">
-                                    <span class="material-symbols-outlined text-[16px] text-amber-400">location_on</span>
-                                    <span>@getCityName(tender.ProjectCity)</span>
-                                </p>
-                                <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-white/5 text-xs mb-6">
-                                    <div>
-                                        <span class="text-slate-400 block">@(isArabic ? "قيمة التمويل:" : "Financing Value:")</span>
-                                        <span class="font-black text-amber-400 text-sm">@tender.TotalPayableAmount.ToString("N0") @(isArabic ? "د.أ" : "JOD")</span>
-                                    </div>
-                                    <div>
-                                        <span class="text-slate-400 block">@(isArabic ? "مدة السداد:" : "Tenure:")</span>
-                                        <span class="font-black text-white text-sm">@tender.TenureDays @(isArabic ? "يوم" : "Days")</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <a href="/Shop/Financing/InvestorJoin" class="w-full py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-bold text-xs text-center border border-amber-500/20 transition-all">
-                                @(isArabic ? "تمويل هذه الصفقة" : "Fund This Deal")
-                            </a>
-                        </div>
-                    }
-                </div>
-            </div>
-        </section>
-    }
-
-    <!-- Bottom CTA Banner -->
-    <section class="py-16 lg:py-20 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-slate-950 text-center">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl sm:text-4xl font-black mb-4">@(isArabic ? "جاهز لتحقيق عوائد مجزية ومضمونة؟" : "Ready to Earn Attractive, Asset-Backed Yields?")</h2>
-            <p class="text-base sm:text-lg font-bold text-slate-900 mb-8 max-w-2xl mx-auto">
-                @(isArabic 
-                    ? "انضم لنخبة المستثمرين الأفراد والصناديق العائلية في تمويل شريان قطاع الإنشاءات الأردني بعوائد مرابحة شهرية." 
-                    : "Join private investors and family offices financing Jordan's construction lifeline with monthly Murabaha distributions.")
-            </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="/Shop/Financing/InvestorJoin" class="inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-slate-950 text-white font-black text-base hover:bg-slate-900 transition-all shadow-2xl hover:scale-105">
-                    <span class="material-symbols-outlined text-[24px]">account_balance_wallet</span>
-                    <span>@(isArabic ? "فتح حساب مستثمر جديد" : "Open New Investor Account")</span>
-                </a>
-                @if (User.Identity?.IsAuthenticated != true)
-                {
-                    <a href="/Shop/Account/Login?returnUrl=/Shop/Financing/InvestorDashboard" class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-slate-900/15 hover:bg-slate-900/25 text-slate-950 font-black text-base border-2 border-slate-950/40 transition-all">
-                        <span class="material-symbols-outlined text-[22px]">login</span>
-                        <span>@(isArabic ? "تسجيل دخول مستثمر" : "Investor Sign In")</span>
-                    </a>
-                }
-            </div>
-        </div>
-    </section>
+    </div>
 </div>
 
-<!-- Reactive ROI Calculator Script -->
+@section Scripts {
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const isAr = @(isArabic ? "true" : "false");
-    const currencySuffix = isAr ? ' د.أ' : ' JOD';
-    const perMonthSuffix = isAr ? ' د.أ / شهر' : ' JOD / mo';
-
-    const amountSlider = document.getElementById('calc-amount');
-    const amountDisplay = document.getElementById('calc-amount-display');
-    const rateSlider = document.getElementById('calc-rate');
-    const rateDisplay = document.getElementById('calc-rate-display');
-    const compoundCheckbox = document.getElementById('calc-compound');
-    const tenureBtns = document.querySelectorAll('.tenure-btn');
-
-    const resProfit = document.getElementById('res-profit');
-    const resTotal = document.getElementById('res-total');
-    const resMonthly = document.getElementById('res-monthly');
-    const resIrr = document.getElementById('res-irr');
-
-    let currentMonths = 3;
-
-    tenureBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            tenureBtns.forEach(b => {
-                b.classList.remove('bg-amber-500/20', 'text-amber-400', 'border-amber-500/30', 'active');
-                b.classList.add('bg-white/5', 'text-slate-300', 'border-white/5');
+    (function () {
+        var buttons = document.querySelectorAll('#investTrackGrid .track-pill');
+        var proceedBtn = document.getElementById('investProceedBtn');
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                buttons.forEach(function (b) {
+                    b.classList.remove('border-2', 'border-[#0F172A]', 'bg-[#F8FAFC]');
+                    b.classList.add('border', 'border-slate-200', 'bg-white');
+                });
+                btn.classList.remove('border', 'border-slate-200', 'bg-white');
+                btn.classList.add('border-2', 'border-[#0F172A]', 'bg-[#F8FAFC]');
+                if (proceedBtn) {
+                    proceedBtn.href = '/Shop/Home/Contact?topic=' + encodeURIComponent(btn.dataset.track || 'institutional');
+                }
             });
-            this.classList.remove('bg-white/5', 'text-slate-300', 'border-white/5');
-            this.classList.add('bg-amber-500/20', 'text-amber-400', 'border-amber-500/30', 'active');
-            currentMonths = parseInt(this.getAttribute('data-months'));
-            updateCalculator();
         });
-    });
-
-    function updateCalculator() {
-        const capital = parseFloat(amountSlider.value);
-        const annualRate = parseFloat(rateSlider.value) / 100.0;
-        const isCompound = compoundCheckbox.checked;
-
-        amountDisplay.textContent = Number(capital).toLocaleString('en-US') + currencySuffix;
-        rateDisplay.textContent = (annualRate * 100).toFixed(1) + '%';
-
-        const tenureYears = currentMonths / 12.0;
-        let profit = 0;
-
-        if (isCompound && currentMonths >= 6) {
-            const timesPerYear = 4;
-            const compoundPeriods = tenureYears * timesPerYear;
-            const totalWithCompound = capital * Math.pow((1 + (annualRate / timesPerYear)), compoundPeriods);
-            profit = totalWithCompound - capital;
-        } else {
-            profit = capital * annualRate * tenureYears;
-        }
-
-        const totalReturn = capital + profit;
-        const monthlyPayout = profit / currentMonths;
-        const effectiveIrr = (profit / capital / tenureYears) * 100;
-
-        resProfit.textContent = Number(profit.toFixed(0)).toLocaleString('en-US') + currencySuffix;
-        resTotal.textContent = Number(totalReturn.toFixed(0)).toLocaleString('en-US') + currencySuffix;
-        resMonthly.textContent = Number(monthlyPayout.toFixed(0)).toLocaleString('en-US') + perMonthSuffix;
-        resIrr.textContent = effectiveIrr.toFixed(2) + '%';
-    }
-
-    amountSlider.addEventListener('input', updateCalculator);
-    rateSlider.addEventListener('input', updateCalculator);
-    compoundCheckbox.addEventListener('change', updateCalculator);
-
-    updateCalculator();
-});
+    })();
 </script>
-
-<!-- Schema.org JSON-LD Structured Data for Organic FinTech / Murabaha Discovery -->
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@@type": "FinancialProduct",
-  "name": "@(isArabic ? "تمويل مواد البناء بالمرابحة الإسلامية - Block-O FinTech" : "Islamic Murabaha Construction Financing - Block-O FinTech")",
-  "description": "@(isArabic ? "منصة فنتك متوافقة مع الشريعة الإسلامية ومعايير AAOIFI لتمويل صفقات توريد مواد البناء والإنشاءات بعوائد 10% إلى 14% سنوياً." : "AAOIFI-compliant FinTech platform for financing construction materials with 10% to 14% annual returns.")",
-  "provider": {
-    "@@type": "FinancialService",
-    "name": "Block-O FinTech & B2B Marketplace",
-    "url": "https://block-o.com",
-    "areaServed": "JO",
-    "currenciesAccepted": "JOD"
-  },
-  "annualPercentageRate": "12.0",
-  "feesAndCommissionsSpecification": "@(isArabic ? "1.5% أجر وكالة وإدارة ضمان للتنفيذ الموقعي" : "1.5% agency and escrow management fee")",
-  "category": "Islamic Murabaha Financing"
 }
-</script>

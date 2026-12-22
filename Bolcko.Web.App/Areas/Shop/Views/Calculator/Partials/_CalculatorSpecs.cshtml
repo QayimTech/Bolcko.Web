@@ -53,26 +53,26 @@
     </div>
 
     <!-- 3. Flexible Rebar & Column Reinforcement -->
-    <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-100/80 space-y-3">
+    <div class="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-3">
         <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-indigo-600 text-base">view_column</span>
+            <label class="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[#E8A020] text-base">view_column</span>
                 <span>@(isEn ? "Column Rebar Configuration" : "تسليح قضبان الأعمدة الإنشائية")</span>
             </label>
-            <span class="text-[10px] font-semibold text-indigo-700 bg-indigo-100/70 px-2 py-0.5 rounded">@(isEn ? "Structural Flexibility" : "مرونة هندسية")</span>
+            <span class="text-[10px] font-semibold text-[#92400E] bg-[#FFFBEB] px-2 py-0.5 rounded">@(isEn ? "Structural Flexibility" : "مرونة هندسية")</span>
         </div>
         <div class="grid grid-cols-3 gap-2">
-            <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border border-indigo-200/70 bg-white hover:border-indigo-500 cursor-pointer transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-600 has-[:checked]:text-white group text-center">
+            <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0F172A] cursor-pointer transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-[#0F172A] has-[:checked]:text-white group text-center">
                 <input type="radio" name="columnBarsCount" value="6Bars" checked class="sr-only" onchange="BlockoCalculator.onInputChange()" />
                 <span class="text-xs font-bold group-has-[:checked]:text-white text-slate-800">@(isEn ? "6 Bars" : "6 قضبان")</span>
                 <span class="text-[10px] text-slate-500 group-has-[:checked]:text-indigo-100 mt-0.5">@(isEn ? "Standard" : "القياسي")</span>
             </label>
-            <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border border-indigo-200/70 bg-white hover:border-indigo-500 cursor-pointer transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-600 has-[:checked]:text-white group text-center">
+            <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0F172A] cursor-pointer transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-[#0F172A] has-[:checked]:text-white group text-center">
                 <input type="radio" name="columnBarsCount" value="8Bars" class="sr-only" onchange="BlockoCalculator.onInputChange()" />
                 <span class="text-xs font-bold group-has-[:checked]:text-white text-slate-800">@(isEn ? "8 Bars" : "8 قضبان")</span>
                 <span class="text-[10px] text-slate-500 group-has-[:checked]:text-indigo-100 mt-0.5">@(isEn ? "Reinforced" : "تسليح مدعم")</span>
             </label>
-            <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border border-indigo-200/70 bg-white hover:border-indigo-500 cursor-pointer transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-600 has-[:checked]:text-white group text-center">
+            <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0F172A] cursor-pointer transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-[#0F172A] has-[:checked]:text-white group text-center">
                 <input type="radio" name="columnBarsCount" value="10Bars" class="sr-only" onchange="BlockoCalculator.onInputChange()" />
                 <span class="text-xs font-bold group-has-[:checked]:text-white text-slate-800">@(isEn ? "10 Bars" : "10 قضبان")</span>
                 <span class="text-[10px] text-slate-500 group-has-[:checked]:text-indigo-100 mt-0.5">@(isEn ? "Heavy Seismic" : "أحمال زلزالية")</span>
@@ -106,7 +106,7 @@
     <div>
         <div class="flex justify-between items-center mb-2">
             <label class="text-xs font-bold text-slate-800">@(isEn ? "Rebar Consumption Rate" : "معدل استهلاك الحديد (كغم/م²)")</label>
-            <span class="text-[11px] font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100" id="rebarRatioDisplay">~41.0 kg/m²</span>
+            <span class="text-[11px] font-mono font-bold text-[#92400E] bg-[#F8FAFC] px-2 py-0.5 rounded border border-slate-200" id="rebarRatioDisplay">~41.0 kg/m²</span>
         </div>
         <div class="grid grid-cols-3 gap-2">
             <label class="p-2 rounded-xl border border-slate-200 hover:border-slate-400 cursor-pointer text-center text-xs font-semibold has-[:checked]:border-slate-900 has-[:checked]:bg-slate-100">

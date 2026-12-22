@@ -1,0 +1,123 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<Bolcko.Web.App.SharedResource> SharedLocalizer
+@{
+    var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
+}
+
+<section class="relative bg-[#F8FAFC] border-b border-[#E2E8F0] py-12 lg:py-20 overflow-hidden">
+    <!-- Subtle Architectural Blueprint Dot Grid -->
+    <div class="absolute inset-0 pointer-events-none opacity-60"
+         style="background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- 7 Columns: Copy & Primary CTAs -->
+        <div class="lg:col-span-7 flex flex-col gap-6 text-start">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-slate-200 text-[#0F172A] text-xs font-semibold w-max">
+                <span class="material-symbols-outlined text-[15px] text-[#E8A020]">architecture</span>
+                <span>@(isArabic ? "منظومة التوريد والذكاء الإنشائي | BLOCKO AI" : "AI Construction Procurement | BLOCKO")</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-[#0F172A] leading-[1.25] tracking-tight">
+                @if (isArabic)
+                {
+                    <span class="block leading-[1.35]">توريد مواد البناء وحساب الكميات</span>
+                    <span class="block w-fit relative px-3.5 py-1.5 leading-normal border border-[#E8A020] bg-[#FFFBEB]/80 text-[#0F172A]" style="margin-top: 16px;">
+                        <span class="absolute -top-1 -start-1 w-2 h-2 bg-[#E8A020]"></span>
+                        <span class="absolute -top-1 -end-1 w-2 h-2 bg-[#E8A020]"></span>
+                        <span class="absolute -bottom-1 -start-1 w-2 h-2 bg-[#E8A020]"></span>
+                        <span class="absolute -bottom-1 -end-1 w-2 h-2 bg-[#E8A020]"></span>
+                        الذكاء الإنشائي
+                    </span>
+                }
+                else
+                {
+                    <span>Construction Procurement &amp;</span>
+                    <span class="block mt-4 w-fit relative px-3.5 py-1.5 leading-normal border border-[#E8A020] bg-[#FFFBEB]/80 text-[#0F172A]">
+                        <span class="absolute -top-1 -start-1 w-2 h-2 bg-[#E8A020]"></span>
+                        <span class="absolute -top-1 -end-1 w-2 h-2 bg-[#E8A020]"></span>
+                        <span class="absolute -bottom-1 -start-1 w-2 h-2 bg-[#E8A020]"></span>
+                        <span class="absolute -bottom-1 -end-1 w-2 h-2 bg-[#E8A020]"></span>
+                        3D BIM AI
+                    </span>
+                }
+            </h1>
+
+            <p class="text-[#475569] text-sm sm:text-base max-w-xl leading-relaxed">
+                @(ViewBag.HomeHeroDesc ?? (isArabic
+                    ? "احسب كميات الحديد والخرسانة والإسمنت بدقة الكودات الهندسية، عاين مشروعك ثلاثي الأبعاد، واطلب مباشرة من المصانع والموردين المعتمدين."
+                    : "Estimate steel, concrete, and cement quantities with regional building codes, preview 3D BIM models, and source directly from verified factories."))
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="@Url.Action("Index", "Category", new { area = "Shop" })"
+                   class="h-11 px-6 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-sm inline-flex items-center gap-2 transition-colors">
+                    <span>@(isArabic ? "استكشف الكتالوج" : "Explore Catalog")</span>
+                    <span class="material-symbols-outlined text-base rtl:rotate-180">arrow_forward</span>
+                </a>
+                <a href="/calculator"
+                   class="h-11 px-6 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#0F172A] text-[#0F172A] font-semibold text-sm inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-base text-[#E8A020]">view_in_ar</span>
+                    <span>@(isArabic ? "افتح استوديو AI 3D" : "Open AI 3D Studio")</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 5 Columns: Spline + Ramp + Raycast Inspired Live 3D BIM & Auto-BOQ Card -->
+        <div class="lg:col-span-5">
+            <div class="bg-white border border-[#E2E8F0] rounded-xl shadow-[0_8px_30px_rgba(15,23,42,0.06)] overflow-hidden">
+                <!-- Raycast-style Top Highlight Header -->
+                <div class="bg-[#0B0F19] border-t border-white/15 px-4 py-3 flex items-center justify-between border-b border-[#1E293B]">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[#E8A020] text-base">view_in_ar</span>
+                        <span class="text-xs font-bold text-[#F8FAFC]">@(isArabic ? "استوديو BLOCKO 3D BIM" : "BLOCKO 3D BIM Studio")</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded bg-[#1E293B] text-[#CBD5E1] text-[10px] font-mono">X/Z</span>
+                        <span class="px-2 py-0.5 rounded bg-[#E8A020] text-[#0F172A] text-[10px] font-black font-mono">JO_CODE</span>
+                    </div>
+                </div>
+
+                <!-- Clean Architectural Spec Header -->
+                <div class="bg-[#0F172A] px-5 py-5 flex items-center justify-between border-b border-[#1E293B]">
+                    <div class="space-y-1">
+                        <div class="text-[11px] font-mono text-[#CBD5E1]">@(isArabic ? "فيلا سكنية • طابقين" : "Residential Villa • 2 Floors")</div>
+                        <div class="text-2xl font-extrabold text-white tabular-nums" dir="ltr">350 m²</div>
+                        <div class="text-[11px] text-[#E8A020] font-mono">Ribbed Slab • 25cm</div>
+                    </div>
+                    <span class="material-symbols-outlined text-4xl text-[#E8A020]/80">deployed_code</span>
+                </div>
+
+                <!-- Ramp-style Auto-Coding BOQ Breakdown -->
+                <div class="p-4 space-y-2.5 text-xs bg-white">
+                    <div class="flex items-center justify-between pb-1">
+                        <span class="px-2 py-0.5 rounded bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[10px] font-black font-mono">AI AUTO-BOQ</span>
+                        <span class="text-[11px] text-[#64748B] font-mono">Live JOD Pricing</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#F1F5F9]">
+                        <span class="text-[#475569] font-medium">@(isArabic ? "حديد تسليح (Rebar)" : "Steel Rebar")</span>
+                        <span class="font-mono font-bold text-[#0F172A] tabular-nums" dir="ltr">28.4 Ton • 15,620 @(isArabic ? "د.أ" : "JOD")</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#F1F5F9]">
+                        <span class="text-[#475569] font-medium">@(isArabic ? "خرسانة جاهزة (C30)" : "Ready-Mix Concrete")</span>
+                        <span class="font-mono font-bold text-[#0F172A] tabular-nums" dir="ltr">210 m³ • 9,660 @(isArabic ? "د.أ" : "JOD")</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[#0F172A] font-bold">@(isArabic ? "التقدير الإجمالي" : "Estimated Total")</span>
+                        <span class="font-mono font-extrabold text-sm text-[#0F172A] tabular-nums">25,280 @(isArabic ? "د.أ" : "JOD")</span>
+                    </div>
+                </div>
+
+                <!-- Raycast-style Command Prompt Bar -->
+                <a href="/calculator" class="block bg-[#F8FAFC] hover:bg-[#F1F5F9] border-t border-[#E2E8F0] px-4 py-2.5 transition-colors">
+                    <div class="flex items-center justify-between text-xs text-[#64748B]">
+                        <span class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm text-[#E8A020]">terminal</span>
+                            <span>@(isArabic ? "اكتب مواصفات مبناك لتوليد الـ 3D والكميات..." : "Type project specs to generate 3D & BOQ...")</span>
+                        </span>
+                        <span class="px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] text-[10px] font-mono text-[#0F172A]">/</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

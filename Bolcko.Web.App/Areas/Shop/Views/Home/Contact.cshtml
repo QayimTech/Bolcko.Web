@@ -53,6 +53,8 @@
         <div class="bg-white border border-outline-variant p-8 shadow-hard">
             <form asp-area="Shop" asp-controller="Home" asp-action="Contact" method="post" class="space-y-6">
                 @Html.AntiForgeryToken()
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAAG72__IRAMcSVifg" data-theme="light"></div>
                 <div>
                     <label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">@SharedLocalizer["Name"]</label>
                     <input name="name" value="@ViewBag.Name" required class="w-full bg-surface-container-low border border-outline p-3 focus:ring-0 focus:border-primary text-start" type="text" placeholder="@SharedLocalizer["YourNamePlaceholder"]" />

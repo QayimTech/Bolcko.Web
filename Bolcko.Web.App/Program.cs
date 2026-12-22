@@ -29,6 +29,7 @@ try
     var builder = WebApplication.CreateBuilder(args);
     builder.Services.AddHttpClient();
     builder.Services.AddScoped<Blocko.Services.AI.IAiConstructionService, Blocko.Services.AI.AiConstructionService>();
+    builder.Services.AddScoped<Blocko.Services.Security.ITurnstileService, Blocko.Services.Security.TurnstileService>();
 
     // =========================================================================
     // STEP 1: Configure Logging

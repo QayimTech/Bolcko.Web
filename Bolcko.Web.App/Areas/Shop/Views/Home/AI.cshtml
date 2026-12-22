@@ -2,109 +2,100 @@
     var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
     var isRtl = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = isArabic
-        ? "الذكاء الاصطناعي والتقنية | BLOCKO AI Construction Intelligence"
-        : "AI & Technology | BLOCKO Construction Intelligence";
+        ? "الذكاء الاصطناعي وبنية التقنية | BLOCKO"
+        : "AI & Technology Architecture | BLOCKO";
     Layout = "~/Areas/Shop/Views/Shared/_Layout.cshtml";
 }
 
-<div class="min-h-screen bg-[#0B0F19] text-slate-100 py-14 px-4 sm:px-6 lg:px-8" dir="@(isRtl ? "rtl" : "ltr")">
-    <div class="max-w-6xl mx-auto space-y-16">
-        <!-- Hero -->
-        <div class="text-center max-w-4xl mx-auto space-y-5">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-black">
-                <span class="material-symbols-outlined text-base">memory</span>
-                <span>@(isArabic ? "منصة تقنيات البناء بالذكاء الاصطناعي • BLOCKO" : "AI-Powered Construction Procurement • BLOCKO")</span>
-            </div>
-            <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
-                @(isArabic ? "الذكاء الاصطناعي في قلب" : "AI at the Core of")
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-emerald-400">BLOCKO</span>
-            </h1>
-            <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                @(isArabic
-                    ? "نجمع بين نماذج اللغة والرؤية الحاسوبية، ومحرك الكميات بالكودات الهندسية، والمعاينة ثلاثية الأبعاد (3D BIM) لتحويل تسعير وتوريد مواد البناء من عملية تقليدية إلى نظام ذكي دقيق."
-                    : "Combining Multimodal LLMs, Computer Vision, Regional Building Codes, and Interactive 3D BIM to transform construction procurement and cost estimation.")
-            </p>
-        </div>
-
-        <!-- Live Today -->
-        <div class="space-y-6">
-            <div class="flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-sm bg-emerald-400"></span>
-                <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">@(isArabic ? "القدرات الشغالة اليوم (Live Today)" : "Live Today in Production")</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-                    <span class="material-symbols-outlined text-3xl text-amber-400">calculate</span>
-                    <h3 class="font-bold text-lg text-white">@(isArabic ? "محرك الكميات الذكي (AI BOQ)" : "AI Quantity Estimation (BOQ)")</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        @(isArabic
-                            ? "تحويل وصف المشروع النصي إلى جدول كميات تفصيلي (حديد، إسمنت، خرسانة، طوب) مرتبط بأسعار السوق الحية والكود الهندسي المطلوب (الأردني، السعودي SBC، الإماراتي)."
-                            : "Converts natural-language project specs into itemized BOQs using regional building codes and live market material prices.")
-                    </p>
-                </div>
-                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-                    <span class="material-symbols-outlined text-3xl text-sky-400">view_in_ar</span>
-                    <h3 class="font-bold text-lg text-white">@(isArabic ? "المجسم التفاعلي (3D BIM Digital Twin)" : "Interactive 3D BIM Twin")</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        @(isArabic
-                            ? "معاينة ثلاثية الأبعاد للمبنى في المتصفح (WebGL / Three.js) مع وضع الأشعة السينية (X-Ray) للهيكل العظمي والأساسات."
-                            : "Real-time WebGL/Three.js 3D architectural visualization with X-Ray structural skeleton mode and parametric geometry.")
-                    </p>
-                </div>
-                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-                    <span class="material-symbols-outlined text-3xl text-emerald-400">photo_filter</span>
-                    <h3 class="font-bold text-lg text-white">@(isArabic ? "محرك الرؤية والكتالوج (BlockO Vision)" : "BlockO Vision & Catalog AI")</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        @(isArabic
-                            ? "معالجة آلية لصور المنتجات والكتالوجات (القص، التوحيد، واستخراج المواصفات) لتجهيز متاجر الموردين بسرعة فائقة."
-                            : "Automated product image cropping, standardization, and specification extraction for rapid B2B supplier onboarding.")
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- NVIDIA Planned Roadmap -->
-        <div class="space-y-6">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-emerald-400">rocket_launch</span>
-                <h2 class="text-xl sm:text-2xl font-black text-white">@(isArabic ? "خارطة طريق NVIDIA (Planned / Roadmap)" : "NVIDIA Accelerated Roadmap (Planned)")</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="p-6 rounded-2xl bg-slate-900/60 border border-emerald-500/20 space-y-3">
-                    <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400">Planned • Computer Vision</span>
-                    <h3 class="font-bold text-lg text-white">@(isArabic ? "قراءة المخططات الهندسية" : "Blueprint & CAD Takeoff")</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        @(isArabic
-                            ? "استخدام الرؤية الحاسوبية لقراءة المخططات الهندسية (PDF/CAD) واستخراج جداول الكميات والأبعاد تلقائياً."
-                            : "Computer vision on architectural drawings and CAD plans to extract structural quantities automatically.")
-                    </p>
-                </div>
-                <div class="p-6 rounded-2xl bg-slate-900/60 border border-emerald-500/20 space-y-3">
-                    <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400">Planned • NVIDIA RAPIDS</span>
-                    <h3 class="font-bold text-lg text-white">@(isArabic ? "التنبؤ بأسعار المواد" : "GPU Price Forecasting")</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        @(isArabic
-                            ? "نماذج تنبؤ مسرّعة على الـ GPU باستخدام NVIDIA RAPIDS لتوقع اتجاهات أسعار الحديد والإسمنت والخرسانة."
-                            : "GPU-accelerated time-series forecasting with NVIDIA RAPIDS for steel, cement, and ready-mix concrete prices.")
-                    </p>
-                </div>
-                <div class="p-6 rounded-2xl bg-slate-900/60 border border-emerald-500/20 space-y-3">
-                    <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400">Planned • NVIDIA Omniverse</span>
-                    <h3 class="font-bold text-lg text-white">@(isArabic ? "تكامل 3D BIM المتقدم" : "NVIDIA Omniverse 3D BIM")</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        @(isArabic
-                            ? "تصدير وربط نماذج الحاسبة ثلاثية الأبعاد مع NVIDIA Omniverse (USD) للمشاريع الهندسية الكبرى."
-                            : "Connecting the calculator's 3D BIM visualization with NVIDIA Omniverse / OpenUSD for enterprise projects.")
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="text-center pt-4">
-            <a href="/calculator" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition-all">
-                <span class="material-symbols-outlined text-lg">calculate</span>
-                <span>@(isArabic ? "جرّب الحاسبة والمجسم الـ 3D الآن" : "Try the AI Calculator & 3D BIM")</span>
+<div class="min-h-screen bg-[#F8FAFC] text-[#0F172A] py-10 px-4 sm:px-6 lg:px-8" dir="@(isRtl ? "rtl" : "ltr")">
+    <div class="max-w-6xl mx-auto space-y-8">
+        <!-- Breadcrumb & Back -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <nav class="flex items-center gap-2 text-xs font-medium text-[#64748B]">
+                <a href="/" class="hover:text-[#0F172A]">@(isArabic ? "الرئيسية" : "Home")</a>
+                <span>/</span>
+                <span>@(isArabic ? "الشركة والتقنية" : "Company & Tech")</span>
+                <span>/</span>
+                <span class="text-[#0F172A] font-bold">@(isArabic ? "الذكاء الاصطناعي و NVIDIA" : "AI & NVIDIA")</span>
+            </nav>
+            <a href="/" class="px-3.5 py-1.5 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#0F172A] text-xs font-semibold text-[#0F172A] inline-flex items-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
+                <span>@(isArabic ? "العودة إلى المنصة" : "Back to Platform")</span>
             </a>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+            <!-- Sidebar Navigation -->
+            <aside class="w-full lg:w-64 shrink-0 bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-5">
+                <div class="space-y-1">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] px-3 pb-1">@(isArabic ? "الشركة والتقنية" : "Company & Tech")</div>
+                    <a href="/Shop/Home/AboutUs" class="block px-3 py-2 rounded-lg text-xs font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]">@(isArabic ? "من نحن" : "About Us")</a>
+                    <a href="/ai" class="block px-3 py-2 rounded-lg text-xs font-bold bg-[#F1F5F9] text-[#0F172A]">@(isArabic ? "الذكاء الاصطناعي و NVIDIA" : "AI & NVIDIA")</a>
+                    <a href="/calculator" class="block px-3 py-2 rounded-lg text-xs font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]">@(isArabic ? "استوديو الحاسبة و 3D BIM" : "3D BIM Calculator")</a>
+                </div>
+                <div class="border-t border-[#E2E8F0] pt-4 space-y-1">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] px-3 pb-1">@(isArabic ? "القانون والامتثال" : "Legal & Compliance")</div>
+                    <a href="/Shop/Legal/Terms" class="block px-3 py-2 rounded-lg text-xs font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]">@(isArabic ? "الشروط والأحكام" : "Terms & Conditions")</a>
+                    <a href="/Shop/Home/Contact" class="block px-3 py-2 rounded-lg text-xs font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]">@(isArabic ? "الدعم والتواصل" : "Contact & Support")</a>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="flex-1 min-w-0 w-full space-y-6">
+                <div class="space-y-2 pb-2">
+                    <span class="text-xs font-bold text-[#E8A020]">• @(isArabic ? "الشركة والتقنية" : "Company & Technology")</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">@(isArabic ? "الذكاء الاصطناعي وبنية التقنية" : "AI & Technology Architecture")</h1>
+                    <p class="text-sm text-[#475569]">
+                        @(isArabic
+                            ? "كيف تجمع منصة BLOCKO بين تقدير الكميات الذكي (AI BOQ)، المجسمات ثلاثية الأبعاد (3D BIM)، وخارطة طريق NVIDIA المستقبلية."
+                            : "How BLOCKO combines AI quantity estimation (BOQ), interactive 3D BIM, and our NVIDIA accelerated roadmap.")
+                    </p>
+                </div>
+
+                <!-- Card 1: Live AI -->
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">@(isArabic ? "1. الذكاء الاصطناعي لتقدير الكميات والتوريد (Live AI BOQ & 3D BIM)" : "1. Live AI Quantity Estimation & 3D BIM")</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-[11px] font-bold">@(isArabic ? "نشط في الإنتاج" : "Live in Production")</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        @(isArabic
+                            ? "تعتمد منصة BLOCKO على نماذج ذكاء اصطناعي لفهم وصف المشاريع الإنشائية باللغتين العربية والإنجليزية، وتطبيق الكودات الهندسية (مثل الكود الأردني JO_CODE والكود السعودي SBC) لاستخراج جداول الكميات (حديد، خرسانة، إسمنت، طوب) ومعاينة المبنى ثلاثي الأبعاد في المتصفح."
+                            : "BLOCKO uses AI models to parse Arabic and English project specifications, apply regional building codes (Jordanian & GCC codes), output itemized BOQs, and render interactive 3D BIM previews.")
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-medium text-[#475569]">
+                        <span class="px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">AI BOQ &amp; Costing</span>
+                        <span class="px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">Three.js 3D BIM</span>
+                        <span class="px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">Multi-Country Codes</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Vision & Catalog -->
+                <div class="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">@(isArabic ? "2. محرك الرؤية الحاسوبية وأتمتة الكتالوج (BlockO Vision)" : "2. Computer Vision & Automated Cataloging")</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] text-[11px] font-bold">@(isArabic ? "تجهيز البيانات" : "Data Pipeline")</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        @(isArabic
+                            ? "يعمل بايبلاين BlockO Vision على معالجة صور مواد البناء وتوحيد مقاساتها واستخراج المواصفات الفنية والبراندات من كتالوجات المصانع والموردين لتجهيزها للعرض الفوري بدقة عالية."
+                            : "The BlockO Vision pipeline processes supplier product imagery, standardizes dimensions, and extracts technical specifications from factory catalogs.")
+                    </p>
+                </div>
+
+                <!-- Card 3: NVIDIA Roadmap -->
+                <div class="bg-[#ECFDF5]/40 border border-[#A7F3D0] rounded-xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">@(isArabic ? "3. الخطة المستقبلية مع تقنيات NVIDIA" : "3. Future Roadmap with NVIDIA Technologies")</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[11px] font-bold">@(isArabic ? "مخطط مستقبلاً • Roadmap" : "Planned • Roadmap")</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        @(isArabic
+                            ? "مخطط مستقبلاً: الاستفادة من تقنيات NVIDIA لتسريع قراءة المخططات الهندسية (Computer Vision على ملفات PDF/CAD)، والتنبؤ بأسعار الحديد والإسمنت والخرسانة عبر NVIDIA RAPIDS، وربط معاينة الحاسبة ثلاثية الأبعاد مع NVIDIA Omniverse / OpenUSD."
+                            : "Planned: Leveraging NVIDIA Computer Vision for automated blueprint/CAD quantity takeoff, NVIDIA RAPIDS for GPU-accelerated steel/cement price forecasting, and NVIDIA Omniverse / OpenUSD integration for enterprise 3D BIM.")
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 </div>

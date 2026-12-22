@@ -2,12 +2,12 @@
     ViewData["Title"] = SharedLocalizer["Login"];
     Layout = "_Layout";
 }
-<main class="min-h-[70vh] flex items-center justify-center py-12 px-6 text-start">
-    <div class="max-w-md w-full space-y-8 bg-white p-10 border border-outline-variant shadow-hard">
+<main class="min-h-[75vh] bg-[#F8FAFC] flex items-center justify-center py-12 px-4 sm:px-6 text-start">
+    <div class="max-w-md w-full space-y-6 bg-white p-8 sm:p-10 rounded-2xl border border-slate-200 shadow-sm">
         <div class="text-center">
-            <h1 class="text-3xl font-black tracking-tighter text-slate-900 uppercase mb-2">BLOCKO</h1>
-            <h2 class="text-xl font-bold text-on-surface">@SharedLocalizer["LoginTitle"]</h2>
-            <p class="mt-2 text-sm text-on-surface-variant">@SharedLocalizer["OrCreateNewAccount"] <a href="@Url.Action("Register", "Account", new { area = "Shop" })" class="text-primary font-bold hover:underline">@SharedLocalizer["Register"]</a></p>
+            <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#0F172A] text-[#E8A020] font-black text-xl mb-3">B</div>
+            <h2 class="text-xl font-bold text-[#0F172A]">@SharedLocalizer["LoginTitle"]</h2>
+            <p class="mt-1.5 text-xs text-[#64748B]">@SharedLocalizer["OrCreateNewAccount"] <a href="@Url.Action("Register", "Account", new { area = "Shop" })" class="text-[#0F172A] font-semibold hover:underline">@SharedLocalizer["Register"]</a></p>
         </div>
         
         @if (ViewBag.Error != null)
@@ -58,7 +58,7 @@
                     @(isArabic ? "الموردون" : "Vendors")
                 </a>
                 <a href="@Url.Action("Login", "Account", new { area = "Delivery" })" class="px-2 py-1 rounded-md bg-blue-50 text-blue-700 font-bold hover:bg-blue-100 transition-colors">
-                    @(isArabic ? "الأسطول 3PL" : "Fleet 3PL")
+                    @(isArabic ? "الأسطول Logistics" : "Fleet Logistics")
                 </a>
             </div>
         </div>

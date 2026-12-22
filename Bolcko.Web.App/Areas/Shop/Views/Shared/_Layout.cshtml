@@ -31,7 +31,10 @@
     @{
         var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name.StartsWith("ar");
         var defaultSiteTitle = isArabic ? "بلوكو لتوريد مواد البناء" : "BLOCKO - Construction Supplies";
-        var dynamicTitle = ViewData["Title"] != null ? $"{ViewData["Title"]} | BLOCKO" : defaultSiteTitle;
+        var rawTitle = ViewData["Title"]?.ToString();
+        var dynamicTitle = !string.IsNullOrWhiteSpace(rawTitle)
+            ? (rawTitle.Contains("BLOCKO", StringComparison.OrdinalIgnoreCase) ? rawTitle : $"{rawTitle} | BLOCKO")
+            : defaultSiteTitle;
     }
     @await Component.InvokeAsync("SeoMeta", new { defaultTitle = dynamicTitle })
     
@@ -57,18 +60,20 @@
     <link rel="preload" as="style"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=Work+Sans:wght@600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap"
           onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet"
-              href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=Work+Sans:wght@600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
-    </noscript>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 
     <!-- Performance Optimizations: Preconnect, Preload, Critical CSS -->
     <partial name="~/Views/Shared/_PerformanceOptimizations.cshtml" />
 
     <partial name="~/Areas/Shop/Views/Shared/Partials/_Styles.cshtml" />
+    <style>
+        body { font-family: @Html.Raw(isArabic ? "'IBM Plex Sans Arabic', 'Inter', sans-serif" : "'Inter', 'IBM Plex Sans Arabic', sans-serif"); }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+    </style>
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body class="bg-surface text-on-surface font-body-md min-h-screen w-full overflow-x-hidden relative">
+<body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen w-full overflow-x-hidden relative antialiased">
     <partial name="~/Areas/Shop/Views/Shared/Partials/_Header.cshtml" />
 
     @if (Context.Session.GetString("IsImpersonating") == "true")
@@ -81,7 +86,7 @@
             <form asp-action="StopImpersonation" asp-controller="Impersonation" asp-area="" method="post" class="inline">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="bg-[#E8A020] hover:bg-[#d49018] text-slate-950 px-3.5 py-1 rounded-lg text-xs font-black transition-all shadow-2xs flex items-center gap-1 active:scale-95">
-                    <span>@(isArabic ? "إنهاء المحاكاة والعودة ↩️" : "End Impersonation ↩️")</span>
+                    <span>@(isArabic ? "إنهاء المحاكاة والعودة" : "End Impersonation")</span>
                 </button>
             </form>
         </div>
