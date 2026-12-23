@@ -208,8 +208,16 @@ namespace Bolcko.Web.App.Areas.Shop.Controllers
             string message,
             [FromServices] Blocko.Services.Interfaces.User.IEmailSender emailSender,
             [FromServices] Blocko.Services.Interfaces.Notifications.INotificationService notificationService,
-            [FromServices] Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> localizer)
+            [FromServices] Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> localizer,
+            [FromServices] Blocko.Services.Security.ITurnstileService turnstileService)
         {
+            var turnstileToken = Request.Form["cf-turnstile-response"].ToString();
+            var remoteIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+            if (!await turnstileService.VerifyTokenAsync(turnstileToken, remoteIp))
+            {
+                ModelState.AddModelError(string.Empty, "Security verification failed. Please complete the captcha.");
+                return View();
+            }
             var culture = CultureInfo.CurrentCulture.Name;
             var isAr = culture.StartsWith("ar");
             var uow = (Bolcko.Domain.Interfaces.IUnitOfWork)HttpContext.RequestServices.GetService(typeof(Bolcko.Domain.Interfaces.IUnitOfWork))!;
