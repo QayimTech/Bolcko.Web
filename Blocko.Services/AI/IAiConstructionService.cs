@@ -19,6 +19,7 @@ public class AiDesignRequest
 public class AiBimResponse
 {
     public bool Success { get; set; }
+    public string ShareCode { get; set; } = string.Empty;
     public string ProviderUsed { get; set; } = string.Empty;
     public string BuildingCodeName { get; set; } = string.Empty;
     public string EngineeringSummary { get; set; } = string.Empty;
@@ -31,8 +32,8 @@ public class AiBimResponse
 
 public class AiSceneComponentDto
 {
-    public string Type { get; set; } = string.Empty; // garden, pool, fountain, tree, fence, pergola
-    public string SubType { get; set; } = string.Empty; // grass, red_sand, stone_paving, rectangular, circular, infinity, olive, palm, cypress, stone_courses
+    public string Type { get; set; } = string.Empty; // garden, pool, fountain, tree, fence, pergola, gate, door, courtyard, driveway
+    public string SubType { get; set; } = string.Empty; // grass, red_sand, stone_paving, rectangular, circular, infinity, olive, palm, cypress, stone_courses, iron_slats, modern_concrete, sliding_steel, double_iron, wood_pivot, double_arched, glass_entry
     public double PosX { get; set; }
     public double PosY { get; set; }
     public double PosZ { get; set; }
@@ -41,6 +42,11 @@ public class AiSceneComponentDto
     public double Height { get; set; }
     public int Courses { get; set; } = 6;
     public string ColorHex { get; set; } = "#22c55e";
+    public string SecondaryColorHex { get; set; } = string.Empty;
+    public string PositionSide { get; set; } = "front"; // front, back, left, right
+    public double OffsetMeters { get; set; } = 0;
+    public bool HasLighting { get; set; } = false;
+    public string MaterialDetails { get; set; } = string.Empty;
     public string Label { get; set; } = string.Empty;
 }
 

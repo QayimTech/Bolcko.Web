@@ -29,6 +29,13 @@ try
     var builder = WebApplication.CreateBuilder(args);
     builder.Services.AddHttpClient();
     builder.Services.AddScoped<Blocko.Services.AI.IAiConstructionService, Blocko.Services.AI.AiConstructionService>();
+    builder.Services.AddScoped<Blocko.Services.AI.IBimObjectRegistry, Blocko.Services.AI.BimObjectRegistry>();
+    builder.Services.AddScoped<Blocko.Services.AI.IBimDesignService, Blocko.Services.AI.BimDesignService>();
+    builder.Services.AddScoped<Blocko.Services.Calculator.IMaterialSpecService, Blocko.Services.Calculator.MaterialSpecService>();
+    builder.Services.AddScoped<Blocko.Services.Calculator.IMaterialQuantityStrategy, Blocko.Services.Calculator.StoneCladdingQuantityStrategy>();
+    builder.Services.AddScoped<Blocko.Services.Calculator.IMaterialQuantityStrategy, Blocko.Services.Calculator.RoofTileQuantityStrategy>();
+    builder.Services.AddScoped<Blocko.Services.Calculator.IMaterialQuantityStrategy, Blocko.Services.Calculator.GlazingQuantityStrategy>();
+    builder.Services.AddScoped<Blocko.Services.Calculator.MaterialQuantityCalculatorFacade>();
     builder.Services.AddScoped<Blocko.Services.Security.ITurnstileService, Blocko.Services.Security.TurnstileService>();
 
     // =========================================================================

@@ -104,14 +104,14 @@ public class AiConstructionService : IAiConstructionService
           "buildingCodeName": "JO_CODE",
           "engineeringSummary": "concise architectural & structural summary in {{langName}}",
           "site": {
-            "landWidthMeters": 30,
-            "landDepthMeters": 34,
+            "landWidthMeters": 0,
+            "landDepthMeters": 0,
             "sunAzimuthDegrees": 135,
             "windDirection": "NW",
-            "hasGarden": true,
+            "hasGarden": false,
             "hasPool": false,
-            "hasTrees": true,
-            "hasFence": true
+            "hasTrees": false,
+            "hasFence": false
           },
           "building": {
             "title": "short evocative architectural title in {{langName}}",
@@ -144,8 +144,8 @@ public class AiConstructionService : IAiConstructionService
           },
           "sceneComponents": [
             {
-              "type": "garden|pool|fountain|tree|fence|pergola",
-              "subType": "grass|red_sand|stone_paving|rectangular|circular|infinity|olive|palm|cypress|stone_courses",
+              "type": "garden|pool|fountain|tree|fence|pergola|gate|door|courtyard|driveway",
+              "subType": "grass|red_sand|stone_paving|rectangular|circular|infinity|olive|palm|cypress|stone_courses|iron_slats|modern_concrete|sliding_steel|double_iron|wood_steel|wood_pivot|double_arched|glass_entry|modern_steel",
               "posX": 0,
               "posY": 0,
               "posZ": 8,
@@ -154,6 +154,11 @@ public class AiConstructionService : IAiConstructionService
               "height": 1.8,
               "courses": 6,
               "colorHex": "#15803d",
+              "secondaryColorHex": "#1e293b",
+              "positionSide": "front",
+              "offsetMeters": 0,
+              "hasLighting": false,
+              "materialDetails": "exact requested material/color detail",
               "label": "short label"
             }
           ],
@@ -163,16 +168,22 @@ public class AiConstructionService : IAiConstructionService
         CRITICAL ARCHITECTURAL RULES:
         1. ALWAYS generate 2 to 6 distinct, realistic `building.masses` (in real meters) that genuinely sculpt the requested design:
            - Cantilever: ground core mass (`startFloor: 0`) + wider/offset upper mass (`startFloor: 1`, `hasBalcony: true`) overhanging by 2.5m–4.5m.
-           - U-Shape / Courtyard: 3 connected masses forming a U around an open central courtyard (e.g. rear spine at `posZ: -5`, left wing at `posX: -7, posZ: 1`, right wing at `posX: 7, posZ: 1`). Set `hasArches` / `hasMashrabiya` if requested.
+           - U-Shape / Courtyard: 3 connected masses forming a U around an open central courtyard. Set `hasArches` / `hasMashrabiya` if requested.
            - L-Shape: 2 perpendicular masses meeting at a corner.
-           - Stepped / Terraced: 3+ stacked masses with progressive setback in `posZ` and shrinking depth per floor (`startFloor: 0, 1, 2`).
+           - Stepped / Terraced: 3+ stacked masses with progressive setback in `posZ` and shrinking depth per floor.
            - Hexagonal / Octagonal: primary `geometry: "hexagon"` or `"octagon"` mass plus glazed upper lantern or flanking terrace mass.
-        2. NEVER overlap `sceneComponents` (pool, fountain, pergola, trees) inside the building `masses` footprint! Place them in the front setback (`posZ > 6`), open courtyard center, or side gardens, strictly inside `site.landWidthMeters × site.landDepthMeters`.
-        3. For `fence`, set `width` ≈ `landWidthMeters`, `depth` ≈ `landDepthMeters`, `posX: 0, posZ: 0`, `courses` matching requested stone courses (default 6, height ≈ `courses * 0.28`).
-        4. For `pool`, set `subType` to `infinity`, `circular`, or `rectangular` matching the prompt, realistic dimensions (e.g. 8×4m or 6×6m circular).
-        5. For `garden`, set `subType` to `red_sand`, `stone_paving`, or `grass` matching the prompt.
-        6. For `tree`, emit 4–8 separate `tree` entries around the garden/courtyard perimeter with exact `subType` (`olive`, `palm`, or `cypress`) and height 3.5–6.5m.
-        7. Match the exact requested `floors` count (1..6) and total footprint area. Leave `boqItems` empty (`[]`) — the backend JO_CODE engine calculates verified engineering quantities automatically.
+        2. STRICT ON-DEMAND RULE (ZERO UNREQUESTED ELEMENTS):
+           - NEVER add `fence`, `gate`, `door`, `pool`, `garden`, `pergola`, `fountain`, `courtyard`, or `driveway` unless requested or implied by the user prompt!
+           - If the user says "بدون سور" / "no fence" or does NOT mention a fence/wall, set `site.hasFence = false` and DO NOT emit a `fence` or `gate` component.
+        3. For `fence` (ONLY when requested): set `width` & `depth` matching the requested land/plot size, `height` in meters, `courses` for stone base courses, `colorHex` for main wall color, `secondaryColorHex` for slats/trim, and exact `subType`:
+           - `"iron_slats"` if the user asks for black/metal iron slats (شرائح حديد / سور حديد / مودرن بحديد).
+           - `"modern_concrete"` if exposed concrete fence.
+           - `"stone_courses"` if full stone fence.
+        4. For `gate` (ONLY when requested): emit `type: "gate"`, `subType` (`"sliding_steel"`, `"double_iron"`, `"wood_steel"`), exact `width` (e.g. 3.5–5m), `height`, `colorHex`, `positionSide` (`"front"`), `offsetMeters`.
+        5. For `door` (ONLY when custom main door is requested): emit `type: "door"`, `subType` (`"wood_pivot"`, `"double_arched"`, `"glass_entry"`, `"modern_steel"`), exact `width` (e.g. 1.6–2.6m), `height` (e.g. 2.4–3.2m), `colorHex` (e.g. walnut `#5c3a21`, black `#1e293b`, white `#f8fafc`), `hasLighting`, `materialDetails`.
+        6. NEVER overlap `sceneComponents` (pool, fountain, pergola, trees) inside the building `masses` footprint!
+        7. For `pool`, set `subType` to `infinity`, `circular`, or `rectangular` matching the prompt. For `tree`, emit 3–6 entries with `olive`, `palm`, or `cypress`.
+        8. Match the exact requested `floors` count (1..6) and total ground-floor footprint area (sum of `startFloor == 0` masses). Leave `boqItems` empty (`[]`).
         """;
     }
 
@@ -354,13 +365,36 @@ public class AiConstructionService : IAiConstructionService
         b.WidthMeters = Math.Round(Math.Clamp(maxX - minX, 6, 45), 1);
         b.DepthMeters = Math.Round(Math.Clamp(maxZ - minZ, 6, 45), 1);
 
-        // Ensure site plot encloses the building with generous setbacks
-        res.Site.LandWidthMeters = Math.Round(Math.Max(res.Site.LandWidthMeters, b.WidthMeters + 10), 1);
-        res.Site.LandDepthMeters = Math.Round(Math.Max(res.Site.LandDepthMeters, b.DepthMeters + 14), 1);
-        res.Site.HasGarden = res.Site.HasGarden || res.SceneComponents.Any(c => string.Equals(c.Type, "garden", StringComparison.OrdinalIgnoreCase));
-        res.Site.HasPool = res.Site.HasPool || res.SceneComponents.Any(c => string.Equals(c.Type, "pool", StringComparison.OrdinalIgnoreCase));
-        res.Site.HasTrees = res.Site.HasTrees || res.SceneComponents.Any(c => string.Equals(c.Type, "tree", StringComparison.OrdinalIgnoreCase));
-        res.Site.HasFence = res.Site.HasFence || res.SceneComponents.Any(c => string.Equals(c.Type, "fence", StringComparison.OrdinalIgnoreCase));
+        // Post-Generation Validator: enforce on-demand fence/gate rules and honest plot dimensions
+        var promptLower = (req.Prompt ?? string.Empty).ToLowerInvariant();
+        var explicitlyNoFence = promptLower.Contains("بدون سور") || promptLower.Contains("بلا سور") ||
+                                promptLower.Contains("no fence") || promptLower.Contains("without fence");
+        if (explicitlyNoFence)
+        {
+            res.SceneComponents.RemoveAll(c =>
+                string.Equals(c.Type, "fence", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(c.Type, "gate", StringComparison.OrdinalIgnoreCase));
+            res.Site.HasFence = false;
+        }
+
+        var fenceComp = res.SceneComponents.FirstOrDefault(c => string.Equals(c.Type, "fence", StringComparison.OrdinalIgnoreCase));
+        if (fenceComp != null && (promptLower.Contains("شرائح") || promptLower.Contains("حديد") || promptLower.Contains("iron") || promptLower.Contains("slat")))
+        {
+            if (string.IsNullOrWhiteSpace(fenceComp.SubType) || fenceComp.SubType.Equals("stone_courses", StringComparison.OrdinalIgnoreCase))
+            {
+                fenceComp.SubType = "iron_slats";
+            }
+        }
+
+        // Respect requested plot size without forcing inflated +10/+14 hardcoded margins
+        var minPlotW = b.WidthMeters + 3.0;
+        var minPlotD = b.DepthMeters + 3.5;
+        res.Site.LandWidthMeters = Math.Round(res.Site.LandWidthMeters > 0 ? Math.Max(res.Site.LandWidthMeters, minPlotW) : (b.WidthMeters + 5.0), 1);
+        res.Site.LandDepthMeters = Math.Round(res.Site.LandDepthMeters > 0 ? Math.Max(res.Site.LandDepthMeters, minPlotD) : (b.DepthMeters + 6.0), 1);
+        res.Site.HasGarden = res.SceneComponents.Any(c => string.Equals(c.Type, "garden", StringComparison.OrdinalIgnoreCase));
+        res.Site.HasPool = res.SceneComponents.Any(c => string.Equals(c.Type, "pool", StringComparison.OrdinalIgnoreCase));
+        res.Site.HasTrees = res.SceneComponents.Any(c => string.Equals(c.Type, "tree", StringComparison.OrdinalIgnoreCase));
+        res.Site.HasFence = res.SceneComponents.Any(c => string.Equals(c.Type, "fence", StringComparison.OrdinalIgnoreCase));
 
         EnrichEngineeringBoq(res, req);
     }
@@ -509,25 +543,66 @@ public class AiConstructionService : IAiConstructionService
             });
         }
 
-        // Fence Stone Courses & RC Columns
+        // Fence Stone Courses / Iron Slats / Concrete & RC Columns
         var fence = res.SceneComponents.FirstOrDefault(c => string.Equals(c.Type, "fence", StringComparison.OrdinalIgnoreCase));
         if (fence != null)
         {
-            var fw = Math.Max(res.Site.LandWidthMeters, fence.Width);
-            var fd = Math.Max(res.Site.LandDepthMeters, fence.Depth);
+            var fw = fence.Width >= 6 ? fence.Width : res.Site.LandWidthMeters;
+            var fd = fence.Depth >= 6 ? fence.Depth : res.Site.LandDepthMeters;
             var perim = Math.Round(2 * (fw + fd), 1);
-            var courses = Math.Clamp(fence.Courses <= 0 ? 6 : fence.Courses, 3, 12);
+            var courses = Math.Clamp(fence.Courses <= 0 ? 6 : fence.Courses, 2, 14);
+            var hMeters = fence.Height > 0.6 ? fence.Height : courses * 0.28;
             var cols = (int)Math.Ceiling(perim / 4.0);
-            var fenceArea = Math.Round(perim * courses * 0.28, 1);
+            var fenceArea = Math.Round(perim * hMeters, 1);
+            var isIronSlats = (fence.SubType ?? "").Contains("iron", StringComparison.OrdinalIgnoreCase) || (fence.SubType ?? "").Contains("slat", StringComparison.OrdinalIgnoreCase);
+            var isConcrete = (fence.SubType ?? "").Contains("concrete", StringComparison.OrdinalIgnoreCase);
+            var fenceTitle = isIronSlats
+                ? (isAr ? $"سور مودرن (قاعدة حجر + شرائح حديد + {cols} عمود)" : $"Modern Fence (Stone Base + Iron Slats + {cols} cols)")
+                : isConcrete
+                    ? (isAr ? $"سور خرسانة مكشوفة ({cols} عمود)" : $"Exposed Concrete Fence ({cols} cols)")
+                    : (isAr ? $"سور خارجي ({courses} مداميك حجر + {cols} عمود)" : $"Perimeter Fence ({courses} courses + {cols} RC cols)");
 
             items.Add(new AiBoqItem
             {
-                Material = isAr ? $"سور خارجي ({courses} مداميك حجر + {cols} عمود)" : $"Perimeter Fence ({courses} courses + {cols} RC cols)",
+                Material = fenceTitle,
                 Quantity = fenceArea.ToString("N1", CultureInfo.InvariantCulture),
                 Unit = isAr ? "م²" : "m²",
                 CodeRationale = isAr
-                    ? $"محيط {perim:N0} م × ارتفاع {(courses * 0.28):0.00} م مع قواعد شريطية"
-                    : $"{perim:N0}m perimeter × {(courses * 0.28):0.00}m height with strip footing"
+                    ? $"محيط {perim:N0} م × ارتفاع {hMeters:0.00} م ({(string.IsNullOrWhiteSpace(fence.MaterialDetails) ? "مع قواعد شريطية" : fence.MaterialDetails)})"
+                    : $"{perim:N0}m perimeter × {hMeters:0.00}m height"
+            });
+        }
+
+        // Custom On-Demand Gate & Main Entrance Door
+        var gate = res.SceneComponents.FirstOrDefault(c => string.Equals(c.Type, "gate", StringComparison.OrdinalIgnoreCase));
+        if (gate != null)
+        {
+            var gw = gate.Width > 1.5 ? gate.Width : 4.0;
+            var gh = gate.Height > 1.0 ? gate.Height : 2.2;
+            items.Add(new AiBoqItem
+            {
+                Material = isAr ? $"بوابة خارجية ({gate.SubType})" : $"Perimeter Gate ({gate.SubType})",
+                Quantity = $"{gw:0.#}×{gh:0.#}",
+                Unit = isAr ? "م" : "m",
+                CodeRationale = string.IsNullOrWhiteSpace(gate.MaterialDetails)
+                    ? (isAr ? $"لون {gate.ColorHex} مع محرك/مفصلات ثقيلة" : $"Color {gate.ColorHex}, heavy-duty hardware")
+                    : gate.MaterialDetails
+            });
+        }
+
+        var door = res.SceneComponents.FirstOrDefault(c => string.Equals(c.Type, "door", StringComparison.OrdinalIgnoreCase));
+        if (door != null)
+        {
+            var dw = door.Width > 0.8 ? door.Width : 1.8;
+            var dh = door.Height > 1.8 ? door.Height : 2.5;
+            items.Add(new AiBoqItem
+            {
+                Material = isAr ? $"باب مدخل رئيسي مخصص ({door.SubType})" : $"Custom Main Entrance Door ({door.SubType})",
+                Quantity = $"{dw:0.#}×{dh:0.#}",
+                Unit = isAr ? "م" : "m",
+                CodeRationale = string.IsNullOrWhiteSpace(door.MaterialDetails)
+                    ? (isAr ? $"لون {door.ColorHex} {(door.HasLighting ? "مع إضاءة جانبية LED" : "")}" : $"Color {door.ColorHex}")
+                    : door.MaterialDetails
             });
         }
 

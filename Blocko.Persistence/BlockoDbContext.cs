@@ -60,6 +60,11 @@ namespace Blocko.Persistence
         // Dynamic Calculator & Multi-Tenant Vendor Marketplace
         public DbSet<CalculatorStoneType> CalculatorStoneTypes { get; set; }
         public DbSet<CalculatorDecorItem> CalculatorDecorItems { get; set; }
+        public DbSet<Bolcko.Domain.Entities.Calculator.BimDesign> BimDesigns { get; set; }
+        public DbSet<Bolcko.Domain.Entities.Calculator.BimObjectLibraryItem> BimObjectLibrary { get; set; }
+        public DbSet<Bolcko.Domain.Entities.Calculator.DesignObjectLink> DesignObjectLinks { get; set; }
+        public DbSet<Bolcko.Domain.Entities.Calculator.MaterialCatalogSpec> MaterialCatalogSpecs { get; set; }
+        public DbSet<Bolcko.Domain.Entities.Calculator.MaterialFinish> MaterialFinishes { get; set; }
         public DbSet<VendorProfile> VendorProfiles { get; set; }
         public DbSet<VendorTeamMember> VendorTeamMembers { get; set; }
         public DbSet<Bolcko.Domain.Entities.Contractor.ContractorProfile> ContractorProfiles { get; set; }

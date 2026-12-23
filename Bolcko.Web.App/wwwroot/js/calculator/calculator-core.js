@@ -238,9 +238,10 @@ class BlockoCalculatorController {
     }
 
     applyPreset(btn, area, floors, bType, fType, archStyle) {
-        if (window.Blocko3DEngine) {
-            window.Blocko3DEngine.activeAiData = null;
+        if (window.Blocko3DEngine?.clearAiScene) {
+            window.Blocko3DEngine.clearAiScene(true);
         }
+        this._clearDesignUrlParam();
         document.querySelectorAll('.preset-btn').forEach(b => {
             b.className = 'preset-btn p-2.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition-all flex items-center justify-center sm:justify-start gap-1.5 text-center sm:text-start';
         });
@@ -264,13 +265,69 @@ class BlockoCalculatorController {
         this.onInputChange();
     }
 
+    _clearDesignUrlParam() {
+        try {
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('design')) {
+                url.searchParams.delete('design');
+                window.history.replaceState(null, '', url.toString());
+            }
+        } catch {}
+    }
+
+    activateAiSlot(aiData) {
+        const aiBtn = document.getElementById('arch-btn-ai');
+        if (aiBtn) aiBtn.classList.remove('hidden');
+
+        ['classic', 'modern', 'l_shape', 'apartment'].forEach(s => {
+            const btn = document.getElementById('arch-btn-' + s);
+            if (btn) {
+                btn.className = 'arch-style-btn px-2.5 py-1.5 rounded-lg border text-xs font-semibold bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500 hover:bg-slate-800 transition-all flex items-center justify-center gap-1 cursor-pointer';
+                const icon = btn.querySelector('.material-symbols-outlined');
+                if (icon) icon.className = 'material-symbols-outlined text-sm text-slate-400';
+            }
+        });
+        if (aiBtn) {
+            aiBtn.className = 'arch-style-btn px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm transition-all flex items-center justify-center gap-1 cursor-pointer';
+            const icon = aiBtn.querySelector('.material-symbols-outlined');
+            if (icon) icon.className = 'material-symbols-outlined text-sm text-slate-950';
+        }
+        const modernBar = document.getElementById('modernConceptsContainer');
+        if (modernBar) modernBar.classList.add('hidden');
+        const styleLabel = document.getElementById('currentStyleLabel');
+        if (styleLabel) {
+            styleLabel.innerText = (aiData?.building?.title) || (this.isEnMode ? 'AI Custom Design' : 'تصميمك الذكي (AI)');
+        }
+        if (aiData && window.Blocko3DEngine?.applyAiBimScene) {
+            window.Blocko3DEngine.applyAiBimScene(aiData);
+        } else if (window.Blocko3DEngine?.restoreSavedAiScene) {
+            window.Blocko3DEngine.restoreSavedAiScene();
+        }
+    }
+
     // ──────────────── ARCHITECTURAL STYLE & CONCEPTS ────────────────
     setArchitecturalStyle(style, fromAi = false) {
+        if (style === 'ai') {
+            this.activateAiSlot(null);
+            return;
+        }
         if (window.Blocko3DEngine) {
             if (!fromAi) {
-                window.Blocko3DEngine.activeAiData = null;
+                if (window.Blocko3DEngine.clearAiScene) window.Blocko3DEngine.clearAiScene(true);
+                else window.Blocko3DEngine.activeAiData = null;
+                this._clearDesignUrlParam();
             }
             window.Blocko3DEngine.currentArchStyle = style;
+        }
+
+        const aiBtn = document.getElementById('arch-btn-ai');
+        if (aiBtn && !aiBtn.classList.contains('hidden')) {
+            aiBtn.className = 'arch-style-btn px-2.5 py-1.5 rounded-lg border text-xs font-semibold bg-slate-900 text-emerald-300 border-emerald-500/40 hover:border-emerald-400 hover:bg-slate-800 transition-all flex items-center justify-center gap-1 cursor-pointer';
+            const icon = aiBtn.querySelector('.material-symbols-outlined');
+            if (icon) icon.className = 'material-symbols-outlined text-sm text-emerald-400';
+        }
+        if (typeof renderAiCustomSlots === 'function') {
+            renderAiCustomSlots('');
         }
 
         const styleInput = document.getElementById('architecturalStyle');
@@ -311,8 +368,10 @@ class BlockoCalculatorController {
 
     setModernConcept(concept) {
         if (window.Blocko3DEngine) {
+            if (window.Blocko3DEngine.clearAiScene) window.Blocko3DEngine.clearAiScene(true);
             window.Blocko3DEngine.currentModernConcept = concept;
         }
+        this._clearDesignUrlParam();
 
         const conceptInput = document.getElementById('modernConcept');
         if (conceptInput) conceptInput.value = concept;

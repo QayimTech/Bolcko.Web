@@ -635,6 +635,8 @@ class ThreeEngine3D {
         // Unified Real-Meter Coordinate Scale (1 real meter = 0.55 Three.js world units)
         this.meterScale = 0.55;
         this.activeAiData = null;
+        this.savedAiData = null;
+        this.designMode = 'demo'; // 'demo' | 'ai'
         this.currentRealBounds = null;
         this.currentColumnAxes = { x: [], z: [], columns: [] };
         this.currentPlotBounds = null;
@@ -657,14 +659,37 @@ class ThreeEngine3D {
         return Number(meters || 0) * this.meterScale;
     }
 
+    clearAiScene(keepSaved = true) {
+        this.designMode = 'demo';
+        this.activeAiData = null;
+        if (!keepSaved) this.savedAiData = null;
+        if (this.lastParams) this.lastParams.fromAi = false;
+        if (this.aiSiteGroup) { this.scene.remove(this.aiSiteGroup); this.aiSiteGroup = null; }
+        if (this.siteSkeletonGroup) { this.scene.remove(this.siteSkeletonGroup); this.siteSkeletonGroup = null; }
+        if (this.dynamicRoofGroup && this.houseGroup) { this.houseGroup.remove(this.dynamicRoofGroup); this.dynamicRoofGroup = null; }
+        this.currentPlotBounds = null;
+        this.currentPoolBounds = null;
+    }
+
+    restoreSavedAiScene() {
+        if (this.savedAiData) {
+            this.applyAiBimScene(this.savedAiData);
+            return true;
+        }
+        return false;
+    }
+
     applyAiBimScene(aiData) {
         if (!aiData || !aiData.building) return;
+        this.designMode = 'ai';
+        this.savedAiData = aiData;
         this.activeAiData = aiData;
-        if (aiData.building.style) {
-            this.currentArchStyle = aiData.building.style;
-        }
         const b = aiData.building;
-        const areaApprox = Math.max(80, Math.round((b.widthMeters || 14) * (b.depthMeters || 12)));
+        const groundMasses = Array.isArray(b.masses) ? b.masses.filter(m => (Number(m.startFloor) || 0) === 0) : [];
+        const groundAreaSum = groundMasses.length > 0
+            ? groundMasses.reduce((sum, m) => sum + ((Number(m.widthMeters) || 8) * (Number(m.depthMeters) || 8)), 0)
+            : ((Number(b.widthMeters) || 14) * (Number(b.depthMeters) || 12));
+        const areaApprox = Math.max(50, Math.round(groundAreaSum));
         const merged = {
             ...this.lastParams,
             area: areaApprox,
@@ -750,11 +775,21 @@ class ThreeEngine3D {
 
         this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
         this.controls.enableDamping = true;
-        this.controls.dampingFactor = 0.05;
+        this.controls.dampingFactor = 0.06;
         this.controls.maxPolarAngle = Math.PI / 2 - 0.02;
-        this.controls.minDistance = 6;
-        this.controls.maxDistance = 100;
+        this.controls.minDistance = 1.5;
+        this.controls.maxDistance = 120;
         this.controls.target.set(0, 3.5, 0);
+        // Immediately yield control to user on any mouse/touch/wheel interaction (never trap or fight user!)
+        this.controls.addEventListener('start', () => {
+            this.isCameraAnimating = false;
+            this.isDroneOrbiting = false;
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.isInitialized) {
+                this.setCameraPreset('iso');
+            }
+        });
 
         this.lightingManager = new LightingEnvironmentManager(this.scene);
 
@@ -797,7 +832,11 @@ class ThreeEngine3D {
 
     updateScene(params) {
         if (!this.isInitialized) return;
-        this.lastParams = { ...this.lastParams, ...params };
+        const isFromAi = !!params?.fromAi;
+        this.lastParams = { ...this.lastParams, ...params, fromAi: isFromAi };
+        if (!isFromAi && this.designMode !== 'ai') {
+            this.clearAiScene(true);
+        }
 
         if (this.houseGroup) this.scene.remove(this.houseGroup);
         if (this.skeletonGroup) this.scene.remove(this.skeletonGroup);
@@ -1107,7 +1146,11 @@ class ThreeEngine3D {
             this.buildEngineeringDimensions();
         }
 
-        if (!p.fromAi) {
+        if (!p.fromAi && !this.activeAiData) {
+            if (this.aiSiteGroup) { this.scene.remove(this.aiSiteGroup); this.aiSiteGroup = null; }
+            if (this.siteSkeletonGroup) { this.scene.remove(this.siteSkeletonGroup); this.siteSkeletonGroup = null; }
+            this.currentPlotBounds = null;
+            this.currentPoolBounds = null;
             this.controls.target.set(this.currentRealBounds.centerX * S, this.m2u(totalHeightM * 0.42), this.currentRealBounds.centerZ * S);
         }
     }
@@ -1738,15 +1781,24 @@ class ThreeEngine3D {
         } else if (preset === 'iso') {
             targetPos = new THREE.Vector3(14.0, 11.0, 15.0);
         } else if (preset === 'interior') {
-            targetPos = new THREE.Vector3(-1.0, 1.45, 1.6);
-            targetLook.set(-0.2, 1.25, -0.6);
+            const rb = this.currentRealBounds || { centerX: 0, centerZ: 0, maxZ: 6 };
+            const S = this.meterScale || 0.55;
+            targetPos = new THREE.Vector3(rb.centerX * S + 1.8, 2.2, rb.maxZ * S + 2.8);
+            targetLook.set(rb.centerX * S, 1.5, rb.centerZ * S);
+        } else if (preset === 'macro') {
+            const rb = this.currentRealBounds || { maxZ: 6, centerX: 0, totalHeightM: 6.4 };
+            const S = this.meterScale || 0.55;
+            const faceZ = rb.maxZ * S;
+            const cx = rb.centerX * S;
+            targetPos = new THREE.Vector3(cx + 2.6, 2.4, faceZ + 4.2);
+            targetLook.set(cx, 2.0, faceZ);
         }
 
         this.cameraTargetPos = targetPos;
         this.controlsTargetPos = targetLook;
         this.isCameraAnimating = true;
 
-        ['front', 'iso', 'interior'].forEach(p => {
+        ['front', 'iso', 'interior', 'macro'].forEach(p => {
             const btn = document.getElementById('cam-btn-' + p);
             if (btn) {
                 if (p === preset) {
@@ -1790,9 +1842,9 @@ class ThreeEngine3D {
         const rb = this.currentRealBounds || { minX: -8, maxX: 8, minZ: -7, maxZ: 7, widthM: 16, depthM: 14, centerX: 0, centerZ: 0 };
 
         const fenceComp = components.find(c => (c.type || '').toLowerCase() === 'fence');
-        const plotW = Math.max(Number(siteSpec?.landWidthMeters) || 0, Number(fenceComp?.width) || 0, rb.widthM + 10);
-        const plotD = Math.max(Number(siteSpec?.landDepthMeters) || 0, Number(fenceComp?.depth) || 0, rb.depthM + 14);
-        const plotCZ = rb.centerZ + 2.0;
+        const plotW = Math.max(Number(fenceComp?.width) || Number(siteSpec?.landWidthMeters) || (rb.widthM + 5.0), rb.widthM + 3.0);
+        const plotD = Math.max(Number(fenceComp?.depth) || Number(siteSpec?.landDepthMeters) || (rb.depthM + 6.0), rb.depthM + 3.5);
+        const plotCZ = rb.centerZ;
         this.currentPlotBounds = { widthM: plotW, depthM: plotD, centerX: rb.centerX, centerZ: plotCZ };
 
         const groundMasses = (rb.masses || []).filter(m => m.startFloor === 0);
@@ -1834,15 +1886,53 @@ class ThreeEngine3D {
             const hM = Math.max(0.2, Number(c.height) || 1.8);
 
             if (type === 'garden') {
-                const tex = this.textureFactory.getGroundSurfaceTexture(sub || 'grass');
-                tex.repeat.set(Math.max(2, wM / 4), Math.max(2, dM / 4));
-                const gMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 });
-                const lawn = new THREE.Mesh(new THREE.BoxGeometry(wM * S, 0.08, dM * S), gMat);
+                const isSand = sub.includes('sand');
+                const isPaving = sub.includes('paving') || sub.includes('stone') || sub.includes('gravel');
+                const tex = this.textureFactory.getGroundSurfaceTexture(isSand ? 'red_sand' : (isPaving ? 'stone_paving' : 'grass'));
+                tex.repeat.set(Math.max(3, wM / 3), Math.max(3, dM / 3));
+                const gColor = isSand ? (c.colorHex && c.colorHex !== '#22c55e' ? c.colorHex : '#c26a4a')
+                             : isPaving ? (c.colorHex && c.colorHex !== '#22c55e' ? c.colorHex : '#d6d3cd')
+                             : 0x4d7c43;
+                const gMat = new THREE.MeshStandardMaterial({ map: tex, color: gColor, roughness: isSand ? 0.96 : 0.92 });
+                const gw = wM * S, gd = dM * S;
                 const gx = Math.max(rb.centerX - plotW / 2 + wM / 2 + 0.5, Math.min(rb.centerX + plotW / 2 - wM / 2 - 0.5, rawX));
                 const gz = Math.max(plotCZ - plotD / 2 + dM / 2 + 0.5, Math.min(plotCZ + plotD / 2 - dM / 2 - 0.5, rawZ));
-                lawn.position.set(gx * S, 0.03, gz * S);
+                const lawn = new THREE.Mesh(new THREE.BoxGeometry(gw, 0.08, gd), gMat);
+                lawn.position.set(gx * S, 0.04, gz * S);
                 lawn.receiveShadow = true;
                 this.aiSiteGroup.add(lawn);
+
+                // Architectural stone garden curb edging
+                const curbH = 0.11, curbT = 0.10;
+                [[gw + curbT, curbH, curbT, gx * S, curbH / 2, gz * S - gd / 2],
+                 [gw + curbT, curbH, curbT, gx * S, curbH / 2, gz * S + gd / 2],
+                 [curbT, curbH, gd, gx * S - gw / 2, curbH / 2, gz * S],
+                 [curbT, curbH, gd, gx * S + gw / 2, curbH / 2, gz * S]].forEach(([cw, ch, cd, cxp, cyp, czp]) => {
+                    const curb = markSolid(new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), matStoneRim));
+                    curb.position.set(cxp, cyp, czp);
+                    curb.receiveShadow = true;
+                    this.aiSiteGroup.add(curb);
+                });
+
+                // Stepping stone walkway + warm architectural bollard lights
+                const stepsCount = Math.max(3, Math.min(7, Math.floor(gd / 0.75)));
+                for (let si = 0; si < stepsCount; si++) {
+                    const st = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.36), matStoneRim));
+                    st.position.set(gx * S, 0.09, gz * S - gd * 0.38 + (si / Math.max(1, stepsCount - 1)) * gd * 0.76);
+                    st.receiveShadow = true;
+                    this.aiSiteGroup.add(st);
+                }
+                const bollardMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 });
+                const glowMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.4, roughness: 0.2 });
+                [[-gw * 0.42, -gd * 0.42], [gw * 0.42, gd * 0.42]].forEach(([bx, bz]) => {
+                    const post = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.42, 8), bollardMat));
+                    post.position.set(gx * S + bx, 0.21, gz * S + bz);
+                    post.castShadow = true;
+                    this.aiSiteGroup.add(post);
+                    const lamp = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.10, 8), glowMat));
+                    lamp.position.set(gx * S + bx, 0.38, gz * S + bz);
+                    this.aiSiteGroup.add(lamp);
+                });
             } else if (type === 'pool') {
                 const [pxM, pzM] = resolveSafePos(rawX, rawZ, Math.max(wM, dM) * 0.42);
                 const px = pxM * S, pz = pzM * S, pw = wM * S, pd = dM * S;
@@ -1865,6 +1955,23 @@ class ThreeEngine3D {
                     water.position.set(px, 0.12, pz);
                     this.aiSiteGroup.add(water);
 
+                    // 2 Modern Teak Sun Loungers around circular pool deck (collision-safe)
+                    const teakMatC = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.65 });
+                    const cushMatC = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+                    [-0.45, 0.45].forEach(ang => {
+                        const lx = px + Math.cos(ang) * (r + 0.62);
+                        const lz = pz + Math.sin(ang) * (r + 0.62);
+                        const frame = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.72), teakMatC));
+                        frame.position.set(lx, 0.16, lz);
+                        frame.rotation.y = -ang;
+                        frame.castShadow = true;
+                        this.aiSiteGroup.add(frame);
+                        const pad = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.68), cushMatC));
+                        pad.position.set(lx, 0.21, lz);
+                        pad.rotation.y = -ang;
+                        this.aiSiteGroup.add(pad);
+                    });
+
                     const shell = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.18, r + 0.18, 1.45 * S, 24), xrConc);
                     shell.position.set(px, -0.72 * S, pz);
                     this.siteSkeletonGroup.add(shell);
@@ -1878,18 +1985,45 @@ class ThreeEngine3D {
                         this.siteSkeletonGroup.add(ring);
                     }
                 } else {
-                    const rim = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw + 0.55, 0.22, pd + 0.55), matStoneRim));
-                    rim.position.set(px, 0.11, pz);
+                    // Wide architectural travertine pool deck
+                    const rim = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw + 1.15, 0.20, pd + 0.85), matStoneRim));
+                    rim.position.set(px, 0.10, pz);
                     rim.receiveShadow = true;
                     this.aiSiteGroup.add(rim);
 
-                    const basin = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw, 0.24, pd), matMosaic));
-                    basin.position.set(px, 0.12, pz);
+                    const basin = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw, 0.22, pd), matMosaic));
+                    basin.position.set(px, 0.11, pz);
                     this.aiSiteGroup.add(basin);
 
-                    const water = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw - 0.08, 0.27, pd - 0.08), matWater));
-                    water.position.set(px, 0.14, pz);
+                    const water = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw - 0.08, 0.25, pd - 0.08), matWater));
+                    water.position.set(px, 0.13, pz);
                     this.aiSiteGroup.add(water);
+
+                    // Underwater corner entry steps
+                    for (let st = 0; st < 3; st++) {
+                        const stepMesh = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.45 - st * 0.10, 0.08, 0.55 - st * 0.10), matStoneRim));
+                        stepMesh.position.set(px - pw / 2 + 0.26, 0.16 - st * 0.04, pz - pd / 2 + 0.30);
+                        this.aiSiteGroup.add(stepMesh);
+                    }
+
+                    // 2 Modern Teak & Cream-Cushion Sun Loungers on deck
+                    const teakMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.65 });
+                    const cushMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+                    [-0.45, 0.45].forEach(oz => {
+                        const lx = px + pw / 2 + 0.32;
+                        const lz = pz + oz;
+                        const frame = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.72), teakMat));
+                        frame.position.set(lx, 0.24, lz);
+                        frame.castShadow = true;
+                        this.aiSiteGroup.add(frame);
+                        const pad = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.68), cushMat));
+                        pad.position.set(lx, 0.29, lz);
+                        this.aiSiteGroup.add(pad);
+                        const back = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.24), cushMat));
+                        back.position.set(lx, 0.36, lz - 0.26);
+                        back.rotation.x = 0.52;
+                        this.aiSiteGroup.add(back);
+                    });
 
                     if (isInf) {
                         const weir = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw + 0.1, 0.36, 0.08), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, roughness: 0.05 })));
@@ -1944,109 +2078,282 @@ class ThreeEngine3D {
             } else if (type === 'tree') {
                 const [txM, tzM] = resolveSafePos(rawX, rawZ, 1.4);
                 const tx = txM * S, tz = tzM * S;
-                const th = Math.max(2.6, Math.min(6.5, hM)) * S;
-                const matLeaf = new THREE.MeshStandardMaterial({ color: c.colorHex || (sub.includes('olive') ? '#4d7c0f' : (sub.includes('cypress') ? '#14532d' : '#166534')), roughness: 0.84 });
+                const th = Math.max(2.8, Math.min(6.5, hM)) * S;
+                const barkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.92 });
+                const soilMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.96 });
+
+                // Circular stone tree planter ring
+                const planter = markSolid(new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 18), matStoneRim));
+                planter.rotation.x = Math.PI / 2;
+                planter.position.set(tx, 0.08, tz);
+                this.aiSiteGroup.add(planter);
+                const soil = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.06, 14), soilMat));
+                soil.position.set(tx, 0.05, tz);
+                this.aiSiteGroup.add(soil);
 
                 if (sub.includes('cypress')) {
-                    const trunk = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, th * 0.28, 8), matTrunk));
+                    const trunk = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.10, th * 0.28, 8), barkMat));
                     trunk.position.set(tx, th * 0.14, tz);
                     this.aiSiteGroup.add(trunk);
-                    for (let i = 0; i < 5; i++) {
-                        const r = (0.48 - i * 0.075) * (wM * S * 0.55);
-                        const ch = th * (0.28 - i * 0.02);
-                        const tier = markSolid(new THREE.Mesh(new THREE.ConeGeometry(Math.max(0.14, r), ch, 10), matLeaf));
-                        tier.position.set(tx, th * (0.24 + i * 0.15), tz);
+                    const cPalette = [0x1b4332, 0x2d6a4f, 0x1e4d36, 0x24583c];
+                    for (let i = 0; i < 6; i++) {
+                        const r = (0.44 - i * 0.062) * (wM * S * 0.5);
+                        const ch = th * (0.26 - i * 0.015);
+                        const tier = markSolid(new THREE.Mesh(new THREE.ConeGeometry(Math.max(0.12, r), ch, 9), new THREE.MeshStandardMaterial({ color: cPalette[i % cPalette.length], roughness: 0.88 })));
+                        tier.position.set(tx, th * (0.22 + i * 0.13), tz);
                         tier.castShadow = true;
                         this.aiSiteGroup.add(tier);
                     }
                 } else if (sub.includes('palm')) {
                     for (let s = 0; s < 8; s++) {
                         const t = s / 7;
-                        const seg = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.12 - t * 0.03, 0.15 - t * 0.03, th * 0.14, 8), matTrunk));
+                        const seg = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.11 - t * 0.03, 0.14 - t * 0.03, th * 0.14, 8), barkMat));
                         seg.position.set(tx + Math.sin(t * 1.1) * 0.18, s * th * 0.105 + 0.12, tz);
                         seg.rotation.z = -Math.cos(t * 1.1) * 0.08;
                         seg.castShadow = true;
                         this.aiSiteGroup.add(seg);
                     }
                     const topX = tx + Math.sin(1.1) * 0.18, topY = 0.85 * th;
+                    const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.82 });
                     for (let i = 0; i < 12; i++) {
                         const a = (i / 12) * Math.PI * 2;
-                        const fLen = 0.95 + (i % 2) * 0.25;
-                        const frond = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, fLen), matLeaf));
+                        const fLen = 1.0 + (i % 2) * 0.25;
+                        const frond = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, fLen), palmLeafMat));
                         frond.position.set(topX + Math.sin(a) * fLen * 0.44, topY + (i % 2 === 0 ? 0.1 : -0.05), tz + Math.cos(a) * fLen * 0.44);
                         frond.rotation.y = a;
                         frond.rotation.x = i % 2 === 0 ? 0.22 : 0.42;
                         this.aiSiteGroup.add(frond);
                     }
                 } else {
-                    const trunk = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.16, th * 0.42, 8), matTrunk));
-                    trunk.position.set(tx, th * 0.21, tz);
+                    // Realistic Multi-Branch Mediterranean Olive / Ornamental Tree
+                    const trunk = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.15, th * 0.44, 8), barkMat));
+                    trunk.position.set(tx, th * 0.22, tz);
                     trunk.castShadow = true;
                     this.aiSiteGroup.add(trunk);
-                    const clusters = [[0, 0.62, 0, 0.48], [0.36, 0.72, 0.2, 0.36], [-0.34, 0.68, -0.18, 0.38], [0.18, 0.84, -0.26, 0.32], [-0.22, 0.82, 0.26, 0.3], [0.32, 0.56, -0.25, 0.28], [-0.32, 0.58, 0.24, 0.26]];
-                    const baseR = Math.max(0.75, wM * S * 0.6);
+
+                    // 3 Angled Boughs
+                    [0, 2.1, 4.2].forEach(ang => {
+                        const bough = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.065, th * 0.30, 6), barkMat));
+                        bough.position.set(tx + Math.cos(ang) * 0.16, th * 0.44, tz + Math.sin(ang) * 0.16);
+                        bough.rotation.z = -Math.cos(ang) * 0.55;
+                        bough.rotation.x = Math.sin(ang) * 0.55;
+                        bough.castShadow = true;
+                        this.aiSiteGroup.add(bough);
+                    });
+
+                    // 11 Organic Layered Foliage Clusters (natural Mediterranean tones)
+                    const foliagePalette = [0x264628, 0x335c31, 0x3e6b38, 0x4b7742, 0x2d502c];
+                    const clusters = [
+                        [0, 0.64, 0, 0.44], [0.34, 0.66, 0.18, 0.33], [-0.32, 0.64, -0.18, 0.34],
+                        [0.18, 0.80, -0.24, 0.29], [-0.20, 0.78, 0.24, 0.28], [0.30, 0.55, -0.24, 0.26],
+                        [-0.30, 0.56, 0.22, 0.25], [0.05, 0.88, 0.04, 0.27], [-0.14, 0.72, -0.32, 0.24],
+                        [0.24, 0.74, 0.28, 0.24], [0.0, 0.58, 0.32, 0.25]
+                    ];
+                    const baseR = Math.max(0.70, wM * S * 0.56);
                     clusters.forEach(([ox, oy, oz, rr], idx) => {
-                        const cl = markSolid(new THREE.Mesh(new THREE.IcosahedronGeometry(baseR * rr, 1), new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? '#4d7c0f' : '#65a30d', roughness: 0.86 })));
+                        const cl = markSolid(new THREE.Mesh(
+                            new THREE.DodecahedronGeometry(baseR * rr, 1),
+                            new THREE.MeshStandardMaterial({ color: foliagePalette[idx % foliagePalette.length], roughness: 0.88, flatShading: true })
+                        ));
                         cl.position.set(tx + ox, th * oy, tz + oz);
+                        cl.scale.set(1.12, 0.82, 1.08);
+                        cl.rotation.set(idx * 0.7, idx * 1.1, idx * 0.4);
                         cl.castShadow = true;
+                        cl.receiveShadow = true;
                         this.aiSiteGroup.add(cl);
                     });
                 }
             } else if (type === 'pergola') {
                 const [pxM, pzM] = resolveSafePos(rawX, rawZ, Math.max(wM, dM) * 0.4);
                 const px = pxM * S, pz = pzM * S, pw = wM * S, pd = dM * S, ph = Math.max(2.4, hM) * S;
+                const walnutMat = new THREE.MeshStandardMaterial({ color: 0x4a2f1d, roughness: 0.62, metalness: 0.05 });
+                const ledMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.2 });
+
+                // Travertine stone patio floor under pergola
+                const patio = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw + 0.55, 0.12, pd + 0.55), matStoneRim));
+                patio.position.set(px, 0.06, pz);
+                patio.receiveShadow = true;
+                this.aiSiteGroup.add(patio);
+
                 [[-pw / 2, -pd / 2], [pw / 2, -pd / 2], [-pw / 2, pd / 2], [pw / 2, pd / 2]].forEach(([ox, oz]) => {
-                    const post = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.14, ph, 0.14), matWood));
+                    const post = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.14, ph, 0.14), walnutMat));
                     post.position.set(px + ox, ph / 2, pz + oz);
                     post.castShadow = true;
                     this.aiSiteGroup.add(post);
                 });
                 [-pd / 2, pd / 2].forEach(oz => {
-                    const girder = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw + 0.3, 0.14, 0.12), matWood));
+                    const girder = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw + 0.3, 0.14, 0.12), walnutMat));
                     girder.position.set(px, ph, pz + oz);
                     this.aiSiteGroup.add(girder);
+                    // Warm recessed LED strip under girder
+                    const strip = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw - 0.1, 0.025, 0.04), ledMat));
+                    strip.position.set(px, ph - 0.08, pz + oz);
+                    this.aiSiteGroup.add(strip);
                 });
-                const rafters = Math.max(6, Math.round(wM * 1.5));
+                const rafters = Math.max(6, Math.round(wM * 1.6));
                 for (let i = 0; i < rafters; i++) {
                     const rx = px - pw / 2 + (i / (rafters - 1)) * pw;
-                    const raf = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.11, pd + 0.35), matWood));
+                    const raf = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.11, pd + 0.35), walnutMat));
                     raf.position.set(rx, ph + 0.08, pz);
                     raf.castShadow = true;
                     this.aiSiteGroup.add(raf);
                 }
+
+                // Modern Outdoor Lounge Table + Sofa under pergola
+                const sofaMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
+                const sofa = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw * 0.55, 0.28, 0.42), sofaMat));
+                sofa.position.set(px, 0.26, pz - pd * 0.22);
+                sofa.castShadow = true;
+                this.aiSiteGroup.add(sofa);
+                const table = markSolid(new THREE.Mesh(new THREE.BoxGeometry(pw * 0.36, 0.22, 0.32), walnutMat));
+                table.position.set(px, 0.23, pz + pd * 0.12);
+                table.castShadow = true;
+                this.aiSiteGroup.add(table);
+            } else if (type === 'courtyard') {
+                const cw = (c.width && Number(c.width) >= 4 ? Number(c.width) : plotW) * S;
+                const cd = (c.depth && Number(c.depth) >= 4 ? Number(c.depth) : plotD) * S;
+                const paverMaps = this.buildProceduralPbrMaps(c.colorHex || '#d6d3cd', 'smooth', 60, 60);
+                paverMaps.map.repeat.set(Math.max(4, cw / 1.8), Math.max(4, cd / 1.8));
+                const courtyardMat = new THREE.MeshStandardMaterial({ map: paverMaps.map, bumpMap: paverMaps.bumpMap, bumpScale: 0.025, roughness: 0.85 });
+                const courtyard = markSolid(new THREE.Mesh(new THREE.BoxGeometry(cw, 0.04, cd), courtyardMat));
+                courtyard.position.set((Number(c.posX) || rb.centerX) * S, 0.01, (Number(c.posZ) || plotCZ) * S);
+                courtyard.receiveShadow = true;
+                this.aiSiteGroup.add(courtyard);
+            } else if (type === 'driveway') {
+                const dw = Math.max(2.2, Number(c.width) || 3.6) * S;
+                const dd = Math.max(3.0, Number(c.depth) || 6.0) * S;
+                const driveMat = new THREE.MeshStandardMaterial({ color: c.colorHex || '#64748b', roughness: 0.8 });
+                const driveway = markSolid(new THREE.Mesh(new THREE.BoxGeometry(dw, 0.05, dd), driveMat));
+                driveway.position.set((Number(c.posX) || rb.centerX) * S, 0.02, (Number(c.posZ) || (plotCZ + plotD * 0.28)) * S);
+                driveway.receiveShadow = true;
+                this.aiSiteGroup.add(driveway);
+            } else if (type === 'door') {
+                const dw = Math.max(1.1, Math.min(3.5, Number(c.width) || 1.8)) * S;
+                const dh = Math.max(2.0, Math.min(3.8, Number(c.height) || 2.6)) * S;
+                const doorCol = (c.colorHex && c.colorHex !== '#22c55e') ? c.colorHex : (sub.includes('steel') ? '#1e293b' : '#5c3a21');
+                const frameMat = new THREE.MeshStandardMaterial({ color: c.secondaryColorHex || '#1e293b', metalness: 0.65, roughness: 0.35 });
+                const leafMat = sub.includes('glass')
+                    ? new THREE.MeshPhysicalMaterial({ color: doorCol, roughness: 0.1, metalness: 0.15, transparent: true, opacity: 0.72 })
+                    : new THREE.MeshStandardMaterial({ color: doorCol, roughness: sub.includes('steel') ? 0.32 : 0.45, metalness: sub.includes('steel') ? 0.72 : 0.08 });
+                // Snap flush onto the closest ground-floor mass front face (prevents floating door in U-shape courtyards)
+                const desiredX = rb.centerX + (Number(c.offsetMeters) || 0);
+                let targetMass = null;
+                if (groundMasses.length > 0) {
+                    const covering = groundMasses.filter(m => Math.abs(desiredX - m.posX) <= m.widthMeters / 2 + 0.5);
+                    const poolList = covering.length > 0 ? covering : groundMasses;
+                    targetMass = poolList.reduce((best, m) => (!best || (m.posZ + m.depthMeters / 2) > (best.posZ + best.depthMeters / 2)) ? m : best, null);
+                }
+                const dz = targetMass ? ((targetMass.posZ + targetMass.depthMeters / 2) * S + 0.08) : (rb.maxZ * S + 0.08);
+                const dx = targetMass ? Math.max((targetMass.posX - targetMass.widthMeters / 2 + 1.0) * S, Math.min((targetMass.posX + targetMass.widthMeters / 2 - 1.0) * S, desiredX * S)) : (desiredX * S);
+                const dy = (rb.plinthHeightM || 0.42) * S + dh / 2;
+                const frame = markSolid(new THREE.Mesh(new THREE.BoxGeometry(dw + 0.16, dh + 0.12, 0.14), frameMat));
+                frame.position.set(dx, dy, dz);
+                this.aiSiteGroup.add(frame);
+                const leaf = markSolid(new THREE.Mesh(new THREE.BoxGeometry(dw * 0.88, dh * 0.94, 0.16), leafMat));
+                leaf.position.set(dx, dy, dz + 0.02);
+                leaf.castShadow = true;
+                this.aiSiteGroup.add(leaf);
+                const handle = markSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, dh * 0.48, 12), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.92, roughness: 0.18 })));
+                handle.position.set(dx - dw * 0.28, dy, dz + 0.12);
+                this.aiSiteGroup.add(handle);
+                if (c.hasLighting) {
+                    const ledMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.6 });
+                    [-dw * 0.56, dw * 0.56].forEach(ox => {
+                        const sconce = markSolid(new THREE.Mesh(new THREE.BoxGeometry(0.06, dh * 0.65, 0.08), ledMat));
+                        sconce.position.set(dx + ox, dy, dz + 0.08);
+                        this.aiSiteGroup.add(sconce);
+                    });
+                }
             } else if (type === 'fence') {
-                const courses = Math.max(3, Math.min(12, Number(c.courses) || 6));
-                const fh = (courses * 0.28) * S;
-                const fw = plotW * S, fd = plotD * S;
+                const courses = Math.max(2, Math.min(14, Number(c.courses) || (c.height ? Math.round(Number(c.height) / 0.28) : 6)));
+                const fh = (c.height ? Math.max(0.8, Math.min(4.2, Number(c.height))) : (courses * 0.28)) * S;
+                const fw = (c.width && Number(c.width) >= 6 ? Number(c.width) : plotW) * S;
+                const fd = (c.depth && Number(c.depth) >= 6 ? Number(c.depth) : plotD) * S;
                 const cx = rb.centerX * S, cz = plotCZ * S;
-                const hw = fw / 2, hd = fd / 2, t = 0.22;
+                const hw = fw / 2, hd = fd / 2;
+                const t = Math.max(0.14, Math.min(0.45, Number(c.depth) < 1 ? Number(c.depth) : 0.22));
+
+                const gateComp = components.find(gc => (gc.type || '').toLowerCase() === 'gate');
+                const gateW = Math.min(fw * 0.45, Math.max(2.6, Number(gateComp?.width) || 4.0) * S);
+                const sideFrontW = Math.max(0.8, (fw - gateW) / 2);
+
+                // Smart Default Courtyard Rule: when a fence is requested and no explicit courtyard override exists,
+                // pave the interior yard cleanly by default (explicit garden/red_sand/pool sit cleanly on top).
+                const hasExplicitCourtyard = components.some(gc => (gc.type || '').toLowerCase() === 'courtyard');
+                if (!hasExplicitCourtyard) {
+                    const paverMaps = this.buildProceduralPbrMaps('#d8d4cc', 'smooth', 60, 60);
+                    paverMaps.map.repeat.set(Math.max(4, fw / 1.8), Math.max(4, fd / 1.8));
+                    paverMaps.bumpMap.repeat.set(Math.max(4, fw / 1.8), Math.max(4, fd / 1.8));
+                    const defaultYardMat = new THREE.MeshStandardMaterial({
+                        map: paverMaps.map, bumpMap: paverMaps.bumpMap, bumpScale: 0.02, roughness: 0.85
+                    });
+                    const defaultYard = markSolid(new THREE.Mesh(new THREE.BoxGeometry(fw - 0.16, 0.035, fd - 0.16), defaultYardMat));
+                    defaultYard.position.set(cx, 0.01, cz);
+                    defaultYard.receiveShadow = true;
+                    this.aiSiteGroup.add(defaultYard);
+                }
+
+                let fenceMat = matFenceStone;
+                if (sub.includes('concrete')) {
+                    fenceMat = new THREE.MeshStandardMaterial({ color: (c.colorHex && c.colorHex !== '#22c55e') ? c.colorHex : '#94a3b8', roughness: 0.88 });
+                } else if (c.colorHex && c.colorHex !== '#22c55e') {
+                    fenceMat = matFenceStone.clone();
+                    fenceMat.color = new THREE.Color(c.colorHex);
+                }
 
                 const walls = [
-                    [fw, fh, t, cx, fh / 2, cz - hd],
-                    [fw * 0.38, fh, t, cx - hw + fw * 0.19, fh / 2, cz + hd],
-                    [fw * 0.38, fh, t, cx + hw - fw * 0.19, fh / 2, cz + hd],
-                    [t, fh, fd, cx - hw, fh / 2, cz],
-                    [t, fh, fd, cx + hw, fh / 2, cz]
+                    [fw, fh, t, cx, fh / 2, cz - hd, 'z'],
+                    [sideFrontW, fh, t, cx - hw + sideFrontW / 2, fh / 2, cz + hd, 'z'],
+                    [sideFrontW, fh, t, cx + hw - sideFrontW / 2, fh / 2, cz + hd, 'z'],
+                    [t, fh, fd, cx - hw, fh / 2, cz, 'x'],
+                    [t, fh, fd, cx + hw, fh / 2, cz, 'x']
                 ];
-                walls.forEach(([ww, wh, wd, wx, wy, wz]) => {
-                    const wall = markSolid(new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), matFenceStone));
-                    wall.position.set(wx, wy, wz);
+                const isIronTop = sub.includes('iron') || sub.includes('slat');
+                const slatMat = new THREE.MeshStandardMaterial({ color: c.secondaryColorHex || '#1e293b', metalness: 0.78, roughness: 0.32 });
+
+                walls.forEach(([ww, wh, wd, wx, wy, wz, axis]) => {
+                    const baseH = isIronTop ? wh * 0.48 : wh;
+                    const wall = markSolid(new THREE.Mesh(new THREE.BoxGeometry(ww, baseH, wd), fenceMat));
+                    wall.position.set(wx, baseH / 2, wz);
                     wall.castShadow = true;
                     wall.receiveShadow = true;
                     this.aiSiteGroup.add(wall);
 
                     const cap = markSolid(new THREE.Mesh(new THREE.BoxGeometry(ww + 0.08, 0.08, wd + 0.08), matStoneRim));
-                    cap.position.set(wx, wh + 0.04, wz);
+                    cap.position.set(wx, baseH + 0.04, wz);
                     this.aiSiteGroup.add(cap);
+
+                    if (isIronTop) {
+                        const slatH = Math.max(0.25, wh - baseH - 0.06);
+                        const topBar = markSolid(new THREE.Mesh(new THREE.BoxGeometry(axis === 'z' ? ww : 0.06, 0.06, axis === 'z' ? 0.06 : wd), slatMat));
+                        topBar.position.set(wx, wh, wz);
+                        this.aiSiteGroup.add(topBar);
+                        const span = axis === 'z' ? ww : wd;
+                        const slatCount = Math.max(4, Math.min(36, Math.floor(span / 0.24)));
+                        for (let si = 0; si < slatCount; si++) {
+                            const off = -span / 2 + 0.12 + (si / Math.max(1, slatCount - 1)) * Math.max(0.1, span - 0.24);
+                            const slat = markSolid(new THREE.Mesh(
+                                new THREE.BoxGeometry(axis === 'z' ? 0.04 : 0.06, slatH, axis === 'z' ? 0.06 : 0.04),
+                                slatMat
+                            ));
+                            slat.position.set(axis === 'z' ? wx + off : wx, baseH + 0.06 + slatH / 2, axis === 'z' ? wz : wz + off);
+                            slat.castShadow = true;
+                            this.aiSiteGroup.add(slat);
+                        }
+                    }
 
                     const strip = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.18, 0.24, wd + 0.18), xrConc);
                     strip.position.set(wx, -0.1, wz);
                     this.siteSkeletonGroup.add(strip);
                 });
 
-                const gateW = fw * 0.24;
-                const gate = markSolid(new THREE.Mesh(new THREE.BoxGeometry(gateW, fh * 0.92, 0.08), matGateSteel));
-                gate.position.set(cx, fh * 0.46, cz + hd);
+                const gH = gateComp?.height ? Math.min(fh * 1.1, Number(gateComp.height) * S) : (fh * 0.92);
+                const gMat = gateComp?.colorHex && gateComp.colorHex !== '#22c55e'
+                    ? new THREE.MeshStandardMaterial({ color: gateComp.colorHex, roughness: 0.35, metalness: 0.75 })
+                    : matGateSteel;
+                const gate = markSolid(new THREE.Mesh(new THREE.BoxGeometry(gateW, gH, 0.09), gMat));
+                gate.position.set(cx, gH / 2, cz + hd);
+                gate.castShadow = true;
                 this.aiSiteGroup.add(gate);
 
                 const pierPositions = [
@@ -2215,6 +2522,244 @@ class ThreeEngine3D {
         }
 
         this.scene.add(this.dimGroup);
+    }
+
+    setSectionCutRatio(ratio) {
+        const r = Math.max(0.08, Math.min(1.0, parseFloat(ratio) || 1.0));
+        if (!this.renderer) return;
+        if (r >= 0.99) {
+            this.renderer.localClippingEnabled = false;
+            this.sectionPlane = null;
+            [this.houseGroup, this.skeletonGroup].forEach(g => {
+                if (!g) return;
+                g.traverse(obj => {
+                    if (obj.isMesh && obj.material) {
+                        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                        mats.forEach(m => { m.clippingPlanes = []; m.needsUpdate = true; });
+                    }
+                });
+            });
+            return;
+        }
+        this.renderer.localClippingEnabled = true;
+        const maxH = this.lastRenderBounds ? (this.lastRenderBounds.totalHeightM * (this.meterScale || 0.55) + 0.6) : 8.5;
+        const cutY = Math.max(0.4, maxH * r);
+        this.sectionPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), cutY);
+        [this.houseGroup, this.skeletonGroup].forEach(g => {
+            if (!g) return;
+            g.traverse(obj => {
+                if (obj.isMesh && obj.material) {
+                    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                    mats.forEach(m => {
+                        m.clippingPlanes = [this.sectionPlane];
+                        m.clipShadows = true;
+                        m.needsUpdate = true;
+                    });
+                }
+            });
+        });
+    }
+
+    setSunHour(hour) {
+        const h = Math.max(6, Math.min(18, parseFloat(hour) || 13));
+        const sun = this.sunLight || this.scene?.children.find(c => c.isDirectionalLight);
+        if (!sun) return;
+        const t = (h - 6) / 12; // 0 (6am) -> 1 (6pm)
+        const angle = t * Math.PI;
+        const radius = 28;
+        sun.position.set(Math.cos(angle) * radius, Math.max(4, Math.sin(angle) * radius), 14 - Math.abs(t - 0.5) * 10);
+        // Warm golden hour at dawn/dusk, crisp daylight at noon
+        const noonFactor = Math.sin(angle);
+        const r = 1.0;
+        const g = 0.82 + 0.16 * noonFactor;
+        const b = 0.62 + 0.34 * noonFactor;
+        sun.color.setRGB(r, g, b);
+        sun.intensity = 0.75 + 0.75 * noonFactor;
+    }
+
+    buildProceduralPbrMaps(baseHex, patternType, pieceLengthCm, pieceWidthCm) {
+        const size = 1024;
+        const cAlb = document.createElement('canvas');
+        const cBump = document.createElement('canvas');
+        const cRough = document.createElement('canvas');
+        cAlb.width = cBump.width = cRough.width = size;
+        cAlb.height = cBump.height = cRough.height = size;
+        const ctxA = cAlb.getContext('2d');
+        const ctxB = cBump.getContext('2d');
+        const ctxR = cRough.getContext('2d');
+
+        ctxA.fillStyle = baseHex || '#e8e3d5';
+        ctxA.fillRect(0, 0, size, size);
+        ctxB.fillStyle = '#888888';
+        ctxB.fillRect(0, 0, size, size);
+        ctxR.fillStyle = patternType === 'smooth' ? '#585858' : '#c8c8c8';
+        ctxR.fillRect(0, 0, size, size);
+
+        const rows = Math.max(4, Math.min(10, Math.round(160 / Math.max(15, pieceWidthCm || 25))));
+        const cols = Math.max(2, Math.min(8, Math.round(220 / Math.max(20, pieceLengthCm || 50))));
+        const rowH = size / rows;
+        const colW = size / cols;
+
+        if (patternType === 'wave_tile') {
+            for (let y = 0; y < size; y += rowH) {
+                for (let x = 0; x < size; x += colW * 0.5) {
+                    const grad = ctxA.createLinearGradient(x, y, x + colW * 0.5, y);
+                    grad.addColorStop(0, 'rgba(0,0,0,0.28)');
+                    grad.addColorStop(0.5, 'rgba(255,255,255,0.18)');
+                    grad.addColorStop(1, 'rgba(0,0,0,0.30)');
+                    ctxA.fillStyle = grad;
+                    ctxA.fillRect(x, y, colW * 0.5, rowH - 5);
+                    ctxB.fillStyle = '#e8e8e8';
+                    ctxB.fillRect(x + 3, y + 3, colW * 0.5 - 6, rowH - 8);
+                }
+                ctxA.fillStyle = 'rgba(0,0,0,0.48)';
+                ctxA.fillRect(0, y + rowH - 5, size, 5);
+                ctxB.fillStyle = '#141414';
+                ctxB.fillRect(0, y + rowH - 5, size, 5);
+            }
+        } else {
+            for (let r = 0; r < rows; r++) {
+                const y = r * rowH;
+                const offset = (r % 2 === 1) ? colW * 0.5 : 0;
+                for (let c = -1; c <= cols; c++) {
+                    const x = c * colW + offset;
+                    const shade = ((r * 7 + c * 13) % 13) - 6;
+                    ctxA.fillStyle = shade > 0 ? `rgba(255,255,255,${shade * 0.018})` : `rgba(0,0,0,${-shade * 0.020})`;
+                    ctxA.fillRect(x + 4, y + 4, colW - 8, rowH - 8);
+
+                    // Subtle inner chamfer bevel (Jordanian stone edge highlight)
+                    ctxA.strokeStyle = 'rgba(255,255,255,0.28)';
+                    ctxA.lineWidth = 2;
+                    ctxA.strokeRect(x + 5, y + 5, colW - 10, rowH - 10);
+
+                    if (patternType === 'chiseled' || patternType === 'rockface') {
+                        // High-relief split-face / Tubzeh rock bossing
+                        const isTubzeh = patternType === 'rockface';
+                        const pad = isTubzeh ? 14 : 10;
+                        ctxB.fillStyle = isTubzeh ? '#f2f2f2' : '#d6d6d6';
+                        ctxB.fillRect(x + pad, y + pad, colW - pad * 2, rowH - pad * 2);
+                        const facets = isTubzeh ? 68 : 42;
+                        for (let i = 0; i < facets; i++) {
+                            const dx = x + pad + ((i * 53 + r * 31) % Math.max(10, Math.floor(colW - pad * 2 - 12)));
+                            const dy = y + pad + ((i * 37 + c * 43) % Math.max(10, Math.floor(rowH - pad * 2 - 10)));
+                            const fw = isTubzeh ? 14 : 9;
+                            const fh = isTubzeh ? 10 : 6;
+                            ctxB.fillStyle = (i % 2 === 0) ? '#ffffff' : '#3a3a3a';
+                            ctxB.fillRect(dx, dy, fw, fh);
+                            ctxA.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.11)';
+                            ctxA.fillRect(dx, dy, fw, fh);
+                            ctxR.fillStyle = (i % 2 === 0) ? '#f0f0f0' : '#a8a8a8';
+                            ctxR.fillRect(dx, dy, fw, fh);
+                        }
+                    } else if (patternType === 'linear_groove') {
+                        // Crisp Masmoum parallel chisel grooves
+                        for (let gy = y + 10; gy < y + rowH - 8; gy += 9) {
+                            ctxB.fillStyle = '#383838';
+                            ctxB.fillRect(x + 6, gy, colW - 12, 3);
+                            ctxB.fillStyle = '#dcdcdc';
+                            ctxB.fillRect(x + 6, gy + 3, colW - 12, 2);
+                            ctxA.fillStyle = 'rgba(0,0,0,0.09)';
+                            ctxA.fillRect(x + 6, gy, colW - 12, 2.5);
+                        }
+                    } else if (patternType === 'bushhammered') {
+                        // Dense Matabba bush-hammered stipple
+                        for (let i = 0; i < 120; i++) {
+                            const dx = x + 6 + ((i * 61 + r * 23) % Math.max(10, Math.floor(colW - 12)));
+                            const dy = y + 6 + ((i * 29 + c * 37) % Math.max(10, Math.floor(rowH - 12)));
+                            ctxB.fillStyle = (i % 2 === 0) ? '#d0d0d0' : '#4a4a4a';
+                            ctxB.fillRect(dx, dy, 4, 4);
+                            ctxA.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.07)';
+                            ctxA.fillRect(dx, dy, 4, 4);
+                        }
+                    }
+
+                    // Deep recessed mortar joint (كحلة) with AO darkening
+                    ctxA.strokeStyle = 'rgba(22,20,18,0.52)';
+                    ctxA.lineWidth = 5;
+                    ctxA.strokeRect(x, y, colW, rowH);
+                    ctxB.strokeStyle = '#0d0d0d';
+                    ctxB.lineWidth = 6;
+                    ctxB.strokeRect(x, y, colW, rowH);
+                    ctxR.strokeStyle = '#ffffff';
+                    ctxR.lineWidth = 6;
+                    ctxR.strokeRect(x, y, colW, rowH);
+                }
+            }
+        }
+
+        const map = new THREE.CanvasTexture(cAlb);
+        const bumpMap = new THREE.CanvasTexture(cBump);
+        const roughnessMap = new THREE.CanvasTexture(cRough);
+        [map, bumpMap, roughnessMap].forEach(tex => {
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3, 2);
+            tex.anisotropy = 16;
+        });
+        return { map, bumpMap, roughnessMap };
+    }
+
+    applyDynamicMaterialSpec(spec, finish, dims = {}) {
+        if (!spec || !this.houseGroup) return;
+        const pattern = finish?.patternType || 'chiseled';
+        const rough = Math.max(0.08, Math.min(0.98, (spec.roughness || 0.75) + (finish?.roughnessDelta || 0)));
+        const bumpScale = Math.max(0.02, Math.min(0.26, (finish?.normalStrength || 1.0) * 0.11));
+
+        if (spec.category === 'RoofTile') {
+            if (this.dynamicRoofGroup) {
+                this.houseGroup.remove(this.dynamicRoofGroup);
+                this.dynamicRoofGroup = null;
+            }
+            const rb = this.lastRenderBounds || { widthM: 16, depthM: 16, totalHeightM: 7.2 };
+            const S = this.meterScale || 0.55;
+            const { map, bumpMap } = this.buildProceduralPbrMaps(spec.baseColorHex, 'wave_tile', dims.lengthCm || spec.defaultLengthCm, dims.widthCm || spec.defaultWidthCm);
+            const roofMat = new THREE.MeshStandardMaterial({
+                map, bumpMap, bumpScale, roughness: rough, metalness: spec.metalness || 0.06
+            });
+            const rw = rb.widthM * S * 1.04;
+            const rd = rb.depthM * S * 1.04;
+            const rh = Math.max(1.1, Math.min(2.6, Math.min(rw, rd) * 0.24));
+            const roofGeo = new THREE.ConeGeometry(Math.max(rw, rd) * 0.72, rh, 4);
+            const roofMesh = new THREE.Mesh(roofGeo, roofMat);
+            roofMesh.rotation.y = Math.PI / 4;
+            roofMesh.position.set(0, rb.totalHeightM * S + rh / 2 - 0.05, 0);
+            roofMesh.castShadow = true;
+            roofMesh.receiveShadow = true;
+            this.dynamicRoofGroup = new THREE.Group();
+            this.dynamicRoofGroup.add(roofMesh);
+            this.houseGroup.add(this.dynamicRoofGroup);
+            return;
+        }
+
+        if (spec.category === 'Glazing') {
+            const tint = new THREE.Color(spec.baseColorHex || '#7dd3fc');
+            this.houseGroup.traverse(obj => {
+                if (obj.isMesh && obj.material && obj.material.transparent && obj.material.opacity < 0.9) {
+                    obj.material.color.copy(tint);
+                    obj.material.roughness = rough;
+                    obj.material.metalness = spec.metalness || 0.2;
+                    obj.material.needsUpdate = true;
+                }
+            });
+            return;
+        }
+
+        // NaturalStone / ArtificialStone facade cladding
+        const { map, bumpMap, roughnessMap } = this.buildProceduralPbrMaps(spec.baseColorHex, pattern, dims.lengthCm || spec.defaultLengthCm, dims.widthCm || spec.defaultWidthCm);
+        this.houseGroup.traverse(obj => {
+            if (!obj.isMesh || !obj.material || obj.material.transparent) return;
+            if (this.dynamicRoofGroup && obj.parent === this.dynamicRoofGroup) return;
+            const mat = obj.material;
+            // Target main stone wall meshes (non-metallic, light/stone tones)
+            if ((mat.metalness || 0) < 0.25 && mat.color && (mat.color.r + mat.color.g + mat.color.b) > 1.35) {
+                mat.map = map;
+                mat.bumpMap = bumpMap;
+                mat.bumpScale = bumpScale;
+                mat.roughnessMap = roughnessMap;
+                mat.color.set('#ffffff');
+                mat.roughness = rough;
+                mat.needsUpdate = true;
+            }
+        });
     }
 
     animate() {

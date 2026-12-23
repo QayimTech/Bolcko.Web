@@ -76,12 +76,27 @@
             </div>
         </div>
         <div id="aiBimResultBox" class="hidden pt-2 border-t border-slate-800 space-y-2 text-xs">
-            <div class="flex items-center justify-between text-[#E8A020] font-bold">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[#E8A020] font-bold">
                 <span id="aiCodeBadge"></span>
-                <span id="aiProviderBadge" class="text-[10px] text-slate-400 font-mono"></span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="aiApproveDesignBtn" onclick="approveCurrentAiDesign()"
+                            class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer">
+                        <span class="material-symbols-outlined text-xs">verified</span>
+                        <span id="aiApproveBtnText">@(isEn ? "Approve & Learn ★" : "اعتماد التصميم وحفظه للتعلّم ★")</span>
+                    </button>
+                    <span id="aiProviderBadge" class="text-[10px] text-slate-400 font-mono"></span>
+                </div>
             </div>
             <p id="aiEngSummary" class="text-slate-300 leading-relaxed"></p>
             <div id="aiBoqList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+        </div>
+        <!-- Generated Designs History Bar -->
+        <div id="aiDesignHistoryWrap" class="hidden pt-2 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold">
+                <span>@(isEn ? "Generated Designs (Session):" : "سجل التصاميم المولّدة:")</span>
+                <button type="button" onclick="clearAiDesignHistory()" class="text-rose-400 hover:text-rose-300 text-[10px] cursor-pointer">@(isEn ? "Clear" : "مسح")</button>
+            </div>
+            <div id="aiDesignHistoryBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
         </div>
     </div>
 
@@ -130,38 +145,7 @@
                 }
                 setStep(100, '3/3 بناء المجسم ثلاثي الأبعاد والأبعاد الهندسية...');
                 statusEl.textContent = '';
-                box.classList.remove('hidden');
-                document.getElementById('aiCodeBadge').textContent = data.buildingCodeName || countryCode;
-                document.getElementById('aiProviderBadge').textContent = data.providerUsed || '';
-                document.getElementById('aiEngSummary').textContent = data.engineeringSummary || '';
-                const listEl = document.getElementById('aiBoqList');
-                listEl.innerHTML = (data.boqItems || []).map(it =>
-                    `<div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-                        <div class="font-bold text-amber-400">${it.material}: <span class="text-white">${it.quantity} ${it.unit}</span></div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">${it.codeRationale || ''}</div>
-                    </div>`
-                ).join('');
-                const groundMasses = (data.building?.masses || []).filter(m => (m.startFloor || 0) === 0);
-                const groundArea = groundMasses.length > 0
-                    ? groundMasses.reduce((sum, m) => sum + ((m.widthMeters || 8) * (m.depthMeters || 8)), 0)
-                    : ((data.building?.widthMeters || 16) * (data.building?.depthMeters || 16));
-                const areaEl = document.getElementById('areaInput');
-                if (areaEl) {
-                    areaEl.value = Math.max(50, Math.min(1500, Math.round(groundArea)));
-                }
-                if (data.building?.floors && window.BlockoCalculator?.setFloors) {
-                    window.BlockoCalculator.setFloors(data.building.floors);
-                }
-                if (data.building?.style && window.BlockoCalculator?.setArchitecturalStyle) {
-                    window.BlockoCalculator.setArchitecturalStyle(data.building.style, true);
-                }
-                if (areaEl) {
-                    areaEl.dispatchEvent(new Event('input', { bubbles: true }));
-                    areaEl.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-                if (window.Blocko3DEngine?.applyAiBimScene) {
-                    window.Blocko3DEngine.applyAiBimScene(data);
-                }
+                applyAiBimDataToUi(data, { saveHistory: true, updateUrl: true });
                 setTimeout(() => { if (pWrap) pWrap.classList.add('hidden'); }, 700);
             } catch (e) {
                 clearTimeout(step2Timer);
@@ -171,6 +155,227 @@
                 btn.disabled = false;
             }
         }
+
+        const BIM_HISTORY_KEY = 'blocko_bim_history_v1';
+
+        function getAiDesignHistory() {
+            try {
+                const raw = localStorage.getItem(BIM_HISTORY_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch { return []; }
+        }
+
+        function saveAiDesignToHistory(data, customName = '') {
+            if (!data || !data.building) return;
+            const code = data.shareCode || ('LOCAL-' + Date.now().toString(36).toUpperCase());
+            const existing = getAiDesignHistory().find(item => item.code === code);
+            const smartTitle = (customName || existing?.title || data.building.title || data.building.style || 'تصميم ذكي').slice(0, 32);
+            const floors = data.building.floors || 1;
+            const groundMasses = (data.building.masses || []).filter(m => (m.startFloor || 0) === 0);
+            const area = Math.round(groundMasses.length > 0
+                ? groundMasses.reduce((s, m) => s + ((m.widthMeters || 8) * (m.depthMeters || 8)), 0)
+                : ((data.building.widthMeters || 16) * (data.building.depthMeters || 16)));
+            let list = getAiDesignHistory().filter(item => item.code !== code);
+            list.unshift({ code, title: smartTitle, floors, area, data, ts: Date.now() });
+            if (list.length > 16) list = list.slice(0, 16);
+            try { localStorage.setItem(BIM_HISTORY_KEY, JSON.stringify(list)); } catch {}
+            renderAiDesignHistoryBar(code);
+            renderAiCustomSlots(code);
+        }
+
+        function renameAiDesignTab(code, ev) {
+            if (ev) ev.stopPropagation();
+            const list = getAiDesignHistory();
+            const item = list.find(x => x.code === code);
+            if (!item) return;
+            const nextName = window.prompt('اسم التصميم الجديد:', item.title || code);
+            if (!nextName || !nextName.trim()) return;
+            item.title = nextName.trim().slice(0, 32);
+            try { localStorage.setItem(BIM_HISTORY_KEY, JSON.stringify(list)); } catch {}
+            renderAiDesignHistoryBar(code);
+            renderAiCustomSlots(code);
+            const styleLabel = document.getElementById('currentStyleLabel');
+            if (styleLabel && window.Blocko3DEngine?.activeAiData?.shareCode === code) {
+                styleLabel.innerText = item.title;
+            }
+        }
+
+        function removeAiDesignTab(code, ev) {
+            if (ev) ev.stopPropagation();
+            const list = getAiDesignHistory().filter(x => x.code !== code);
+            try { localStorage.setItem(BIM_HISTORY_KEY, JSON.stringify(list)); } catch {}
+            renderAiDesignHistoryBar();
+            renderAiCustomSlots();
+        }
+
+        function renderAiDesignHistoryBar(activeCode = '') {
+            const wrap = document.getElementById('aiDesignHistoryWrap');
+            const bar = document.getElementById('aiDesignHistoryBar');
+            if (!wrap || !bar) return;
+            const list = getAiDesignHistory();
+            if (list.length === 0) {
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            bar.innerHTML = list.map(item => {
+                const isActive = activeCode && item.code === activeCode;
+                const cls = isActive
+                    ? 'border-[#E8A020] bg-[#E8A020]/15 text-amber-200'
+                    : 'border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500';
+                return `<button type="button" onclick="loadAiDesignFromHistory('${item.code}')"
+                            class="shrink-0 px-2.5 py-1.5 rounded-lg border ${cls} text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+                            <span class="font-mono text-[10px] text-[#E8A020]">${item.code}</span>
+                            <span>${item.title}</span>
+                            <span class="text-[10px] text-slate-400">(${item.floors}F • ${item.area}m²)</span>
+                        </button>`;
+            }).join('');
+        }
+
+        function renderAiCustomSlots(activeCode = '') {
+            const container = document.getElementById('aiCustomTabsContainer');
+            if (!container) return;
+            const list = getAiDesignHistory();
+            if (list.length === 0) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = list.map(item => {
+                const isActive = activeCode && item.code === activeCode;
+                const cls = isActive
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold shadow-sm'
+                    : 'bg-slate-900 text-emerald-300 border-emerald-500/40 hover:border-emerald-400 hover:bg-slate-800 font-semibold';
+                return `<div onclick="loadAiDesignFromHistory('${item.code}')" role="button" tabindex="0"
+                            class="ai-custom-tab shrink-0 px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-all cursor-pointer ${cls}">
+                            <span class="material-symbols-outlined text-sm ${isActive ? 'text-slate-950' : 'text-emerald-400'}">auto_awesome</span>
+                            <span class="max-w-[140px] truncate">${item.title}</span>
+                            <span class="font-mono text-[10px] opacity-75">${item.code}</span>
+                            <button type="button" onclick="renameAiDesignTab('${item.code}', event)" title="إعادة تسمية"
+                                    class="ml-0.5 opacity-70 hover:opacity-100 cursor-pointer text-[11px]">✏️</button>
+                            <button type="button" onclick="removeAiDesignTab('${item.code}', event)" title="إزالة الخانة"
+                                    class="opacity-60 hover:opacity-100 cursor-pointer text-[12px] leading-none">×</button>
+                        </div>`;
+            }).join('');
+        }
+
+        function loadAiDesignFromHistory(code) {
+            const item = getAiDesignHistory().find(x => x.code === code);
+            if (!item || !item.data) return;
+            applyAiBimDataToUi(item.data, { saveHistory: false, updateUrl: true });
+            renderAiDesignHistoryBar(code);
+            renderAiCustomSlots(code);
+        }
+
+        function clearAiDesignHistory() {
+            try { localStorage.removeItem(BIM_HISTORY_KEY); } catch {}
+            renderAiDesignHistoryBar();
+            renderAiCustomSlots();
+        }
+
+        async function approveCurrentAiDesign() {
+            const data = window.Blocko3DEngine?.activeAiData || window.Blocko3DEngine?.savedAiData;
+            const code = data?.shareCode;
+            const btn = document.getElementById('aiApproveDesignBtn');
+            const txt = document.getElementById('aiApproveBtnText');
+            if (!code) return;
+            const item = getAiDesignHistory().find(x => x.code === code);
+            const displayName = item?.title || data?.building?.title || code;
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/Shop/Calculator/ApproveDesign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ shareCode: code, displayName, trustWeight: 5 })
+                });
+                if (res.ok) {
+                    const payload = await res.json();
+                    if (txt) txt.textContent = `مُعتمَد ★ (${payload.learnedObjectsCount || 0} عنصر)`;
+                    if (btn) btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-[11px] font-bold flex items-center gap-1';
+                }
+            } catch {} finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function applyAiBimDataToUi(data, opts = {}) {
+            const box = document.getElementById('aiBimResultBox');
+            if (box) box.classList.remove('hidden');
+            const codeBadge = document.getElementById('aiCodeBadge');
+            if (codeBadge) {
+                codeBadge.textContent = (data.buildingCodeName || 'JO_CODE') + (data.shareCode ? ` • ${data.shareCode}` : '');
+            }
+            const provBadge = document.getElementById('aiProviderBadge');
+            if (provBadge) provBadge.textContent = data.providerUsed || '';
+            const sumEl = document.getElementById('aiEngSummary');
+            if (sumEl) sumEl.textContent = data.engineeringSummary || '';
+            const listEl = document.getElementById('aiBoqList');
+            if (listEl) {
+                listEl.innerHTML = (data.boqItems || []).map(it =>
+                    `<div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+                        <div class="font-bold text-amber-400">${it.material}: <span class="text-white">${it.quantity} ${it.unit}</span></div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${it.codeRationale || ''}</div>
+                    </div>`
+                ).join('');
+            }
+            const groundMasses = (data.building?.masses || []).filter(m => (m.startFloor || 0) === 0);
+            const groundArea = groundMasses.length > 0
+                ? groundMasses.reduce((sum, m) => sum + ((m.widthMeters || 8) * (m.depthMeters || 8)), 0)
+                : ((data.building?.widthMeters || 16) * (data.building?.depthMeters || 16));
+            const areaEl = document.getElementById('areaInput');
+            if (areaEl) {
+                areaEl.value = Math.max(50, Math.min(1500, Math.round(groundArea)));
+            }
+            if (data.building?.floors && window.BlockoCalculator?.setFloors) {
+                window.BlockoCalculator.setFloors(data.building.floors);
+            }
+            if (areaEl) {
+                areaEl.dispatchEvent(new Event('input', { bubbles: true }));
+                areaEl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            // Activate independent AI Custom Slot without mutating any Demo Preset buttons
+            if (window.BlockoCalculator?.activateAiSlot) {
+                window.BlockoCalculator.activateAiSlot(data);
+            } else if (window.Blocko3DEngine?.applyAiBimScene) {
+                window.Blocko3DEngine.applyAiBimScene(data);
+            }
+            if (opts.saveHistory) {
+                saveAiDesignToHistory(data);
+            }
+            if (opts.updateUrl && data.shareCode) {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('design', data.shareCode);
+                    window.history.replaceState(null, '', url.toString());
+                } catch {}
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderAiDesignHistoryBar();
+            renderAiCustomSlots();
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const designCode = params.get('design');
+                if (designCode) {
+                    const res = await fetch('/Shop/Calculator/GetDesign?code=' + encodeURIComponent(designCode));
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.success) {
+                            const panel = document.getElementById('aiBimStudioPanel');
+                            if (panel) panel.classList.remove('hidden');
+                            setTimeout(() => {
+                                applyAiBimDataToUi(data, { saveHistory: true, updateUrl: false });
+                                renderAiDesignHistoryBar(data.shareCode || designCode);
+                                renderAiCustomSlots(data.shareCode || designCode);
+                            }, 350);
+                        }
+                    }
+                }
+            } catch {}
+        });
 
         function renderCustomProceduralBim(b) {
             const wrap = document.getElementById('aiProceduralWrap');
@@ -273,7 +478,12 @@
             <span class="text-[11px] text-[#E8A020] font-bold" id="currentStyleLabel">@(isEn ? "Classic Villa" : "فيلا كلاسيكية")</span>
         </span>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:w-auto">
+        <div class="flex flex-wrap items-center gap-1.5 sm:w-auto">
+            <button type="button" onclick="BlockoCalculator.setArchitecturalStyle('ai')" id="arch-btn-ai"
+                    class="hidden arch-style-btn px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm transition-all flex items-center justify-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-slate-950">auto_awesome</span>
+                <span>@(isEn ? "AI Custom Slot" : "تصميمك الذكي (AI)")</span>
+            </button>
             <button type="button" onclick="BlockoCalculator.setArchitecturalStyle('classic')" id="arch-btn-classic"
                     class="arch-style-btn px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-amber-500 text-slate-950 border-amber-400 shadow-sm transition-all flex items-center justify-center gap-1 cursor-pointer">
                 <span class="material-symbols-outlined text-sm text-slate-950">account_balance</span>
@@ -297,6 +507,9 @@
         </div>
         <input type="hidden" id="architecturalStyle" value="classic" />
     </div>
+
+    <!-- 2.A Persistent Multi-Slot AI Custom Design Tabs (Named & Editable, Zero Overwrite) -->
+    <div id="aiCustomTabsContainer" class="hidden flex items-center gap-1.5 overflow-x-auto pb-1 px-1"></div>
 
     <!-- 2.B Modern Villa Sub-Typology Concepts -->
     <div id="modernConceptsContainer" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-indigo-950/70 via-slate-950/80 to-slate-900/70 p-2.5 rounded-xl border border-white/15 shadow-inner">
@@ -371,6 +584,18 @@
                 <span class="material-symbols-outlined text-sm text-amber-400">living</span>
                 <span>@(isEn ? "Interior" : "داخلي")</span>
             </button>
+            <button type="button" id="cam-btn-macro" onclick="BlockoCalculator.setCameraPreset('macro')"
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold text-[11px] flex items-center gap-1 transition-all cursor-pointer"
+                    title="@(isEn ? "Close-up Stone & Texture View" : "تقريب على نقشة الحجر والخامة")">
+                <span class="material-symbols-outlined text-sm text-amber-400">zoom_in</span>
+                <span>@(isEn ? "Stone Macro" : "تقريب الحجر")</span>
+            </button>
+            <button type="button" onclick="BlockoCalculator.setCameraPreset('iso')"
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 font-bold text-[11px] flex items-center gap-1 transition-all cursor-pointer"
+                    title="@(isEn ? "Reset Camera (ESC)" : "إعادة ضبط الكاميرا (ESC)")">
+                <span class="material-symbols-outlined text-sm text-sky-400">center_focus_strong</span>
+                <span>@(isEn ? "Reset" : "رجوع")</span>
+            </button>
             <button type="button" id="droneOrbitBtn" onclick="BlockoCalculator.toggleDroneOrbit()"
                     class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[11px] flex items-center gap-1 transition-all cursor-pointer"
                     title="@(isEn ? "Cinematic Drone 360° Tour" : "جولة درون سينمائية 360°")">
@@ -387,7 +612,7 @@
         <!-- Live HUD Overlay Tag -->
         <div class="absolute top-3 start-3 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-700/80 text-[11px] text-slate-200 flex items-center gap-2 pointer-events-none shadow-md">
             <span class="w-2 h-2 rounded-full bg-[#E8A020] "></span>
-            <span id="canvasOverlayInfo" class="font-mono truncate max-w-[280px]">Classic Villa • 2 Floors • Ruwaished Stone</span>
+            <span id="canvasOverlayInfo" class="font-mono truncate max-w-[460px]">Classic Villa • 2 Floors • Ruwaished Stone</span>
         </div>
     </div>
 
@@ -462,6 +687,163 @@
             </div>
         </div>
     </div>
+
+    <!-- 5.5 Dynamic Materials Catalog (DB-Driven) & Engineer Tools (Section Cut + Sun Study) -->
+    <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-3">
+        <!-- Engineer Tools Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pb-2.5 border-b border-slate-800/80">
+            <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-sky-400 text-base">layers</span>
+                <span class="text-[11px] font-bold text-slate-300 shrink-0">@(isEn ? "Section Cut:" : "مقطع أفقي:")</span>
+                <input type="range" id="bimSectionCutSlider" min="0.12" max="1" step="0.02" value="1"
+                       oninput="window.Blocko3DEngine?.setSectionCutRatio(this.value); document.getElementById('bimSectionCutVal').textContent = Math.round(this.value * 100) + '%';"
+                       class="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
+                <span id="bimSectionCutVal" class="text-[10px] font-mono text-sky-300 w-9 text-right">100%</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-amber-400 text-base">wb_sunny</span>
+                <span class="text-[11px] font-bold text-slate-300 shrink-0">@(isEn ? "Sun Study:" : "دراسة الشمس:")</span>
+                <input type="range" id="bimSunHourSlider" min="6" max="18" step="0.5" value="13"
+                       oninput="window.Blocko3DEngine?.setSunHour(this.value); const h = Math.floor(this.value); const m = (this.value % 1) ? '30' : '00'; document.getElementById('bimSunHourVal').textContent = h + ':' + m;"
+                       class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
+                <span id="bimSunHourVal" class="text-[10px] font-mono text-amber-300 w-10 text-right">13:00</span>
+            </div>
+        </div>
+
+        <!-- Dynamic Material & Finish Selector (Live Two-Way Sync with DB & Strategy Engine) -->
+        <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-black text-[#E8A020] flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">palette</span>
+                    <span>@(isEn ? "Dynamic PBR Materials & Live Cost Sync:" : "كتالوج المواد الديناميكي (PBR) والربط الفوري بالتكلفة:")</span>
+                </span>
+                <div id="dynMatCategoryTabs" class="flex items-center gap-1 flex-wrap">
+                    <button type="button" onclick="selectDynMatCategory('NaturalStone')" data-cat="NaturalStone" class="dyn-cat-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#E8A020] text-slate-950 cursor-pointer">@(isEn ? "Natural Stone" : "حجر طبيعي")</button>
+                    <button type="button" onclick="selectDynMatCategory('ArtificialStone')" data-cat="ArtificialStone" class="dyn-cat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300 cursor-pointer">@(isEn ? "Artificial" : "حجر صناعي")</button>
+                    <button type="button" onclick="selectDynMatCategory('RoofTile')" data-cat="RoofTile" class="dyn-cat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300 cursor-pointer">@(isEn ? "Roof Tiles" : "قرميد")</button>
+                    <button type="button" onclick="selectDynMatCategory('Glazing')" data-cat="Glazing" class="dyn-cat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300 cursor-pointer">@(isEn ? "Glazing" : "زجاج معماري")</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                <select id="dynMatSelect" onchange="onDynMaterialChanged()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                <select id="dynFinishSelect" onchange="onDynFinishOrDimChanged()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                <div dir="ltr" class="flex items-center justify-between gap-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 overflow-hidden">
+                    <span class="text-[10px] text-slate-400 shrink-0">L×W×T:</span>
+                    <input id="dynLenCm" type="number" value="50" min="10" max="300" onchange="onDynFinishOrDimChanged()" class="w-9 min-w-0 bg-transparent text-[11px] text-amber-300 font-mono text-center focus:outline-none" />
+                    <span class="text-slate-600">×</span>
+                    <input id="dynWidCm" type="number" value="25" min="10" max="200" onchange="onDynFinishOrDimChanged()" class="w-9 min-w-0 bg-transparent text-[11px] text-amber-300 font-mono text-center focus:outline-none" />
+                    <span class="text-slate-600">×</span>
+                    <input id="dynThkCm" type="number" value="5" min="1" max="30" onchange="onDynFinishOrDimChanged()" class="w-8 min-w-0 bg-transparent text-[11px] text-amber-300 font-mono text-center focus:outline-none" />
+                </div>
+                <div id="dynMatCostBadge" class="bg-slate-900/90 border border-emerald-500/30 rounded-lg px-2.5 py-1 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">@(isEn ? "Est. Cost:" : "التكلفة:")</span>
+                    <span id="dynMatCostVal" class="font-mono font-bold text-emerald-400">--</span>
+                </div>
+            </div>
+            <div id="dynMatMetaLine" class="text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-2"></div>
+        </div>
+    </div>
+
+    <script>
+        let _dynMaterialsCatalog = [];
+        let _dynActiveCat = 'NaturalStone';
+
+        async function initDynamicMaterialsStudio() {
+            try {
+                const res = await fetch('/Shop/Calculator/Materials');
+                if (!res.ok) return;
+                const payload = await res.json();
+                _dynMaterialsCatalog = payload.materials || [];
+                selectDynMatCategory('NaturalStone', false);
+            } catch {}
+        }
+
+        function selectDynMatCategory(cat, apply3D = true) {
+            _dynActiveCat = cat;
+            document.querySelectorAll('.dyn-cat-btn').forEach(b => {
+                const active = b.dataset.cat === cat;
+                b.className = active
+                    ? 'dyn-cat-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#E8A020] text-slate-950 cursor-pointer'
+                    : 'dyn-cat-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300 cursor-pointer';
+            });
+            const sel = document.getElementById('dynMatSelect');
+            if (!sel) return;
+            const list = _dynMaterialsCatalog.filter(m => m.category === cat);
+            sel.innerHTML = list.map(m => `<option value="${m.code}">${@(isEn ? "m.nameEn" : "m.nameAr")} (${m.unitPriceJod} JOD)</option>`).join('');
+            onDynMaterialChanged(apply3D);
+        }
+
+        function onDynMaterialChanged(apply3D = true) {
+            const code = document.getElementById('dynMatSelect')?.value;
+            const mat = _dynMaterialsCatalog.find(m => m.code === code);
+            if (!mat) return;
+            const fSel = document.getElementById('dynFinishSelect');
+            if (fSel) {
+                fSel.innerHTML = (mat.finishes || []).map(f => `<option value="${f.code}">${@(isEn ? "f.nameEn" : "f.nameAr")} (+${f.priceDeltaJod})</option>`).join('');
+            }
+            const lenEl = document.getElementById('dynLenCm');
+            const widEl = document.getElementById('dynWidCm');
+            const thkEl = document.getElementById('dynThkCm');
+            if (lenEl) lenEl.value = mat.defaultLengthCm;
+            if (widEl) widEl.value = mat.defaultWidthCm;
+            if (thkEl) thkEl.value = mat.defaultThicknessCm;
+            onDynFinishOrDimChanged(apply3D);
+        }
+
+        async function onDynFinishOrDimChanged(apply3D = true) {
+            const code = document.getElementById('dynMatSelect')?.value;
+            const fCode = document.getElementById('dynFinishSelect')?.value;
+            const mat = _dynMaterialsCatalog.find(m => m.code === code);
+            if (!mat) return;
+            const finish = (mat.finishes || []).find(f => f.code === fCode) || (mat.finishes || [])[0];
+            const dims = {
+                lengthCm: parseFloat(document.getElementById('dynLenCm')?.value) || mat.defaultLengthCm,
+                widthCm: parseFloat(document.getElementById('dynWidCm')?.value) || mat.defaultWidthCm,
+                thicknessCm: parseFloat(document.getElementById('dynThkCm')?.value) || mat.defaultThicknessCm
+            };
+
+            if (apply3D && window.Blocko3DEngine?.applyDynamicMaterialSpec) {
+                window.Blocko3DEngine.applyDynamicMaterialSpec(mat, finish, dims);
+            }
+
+            const rb = window.Blocko3DEngine?.lastRenderBounds || { widthM: 16, depthM: 16, floors: 2, floorHeightM: 3.2 };
+            try {
+                const res = await fetch('/Shop/Calculator/CalculateMaterial', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        category: mat.category,
+                        buildingWidthMeters: rb.widthM || 16,
+                        buildingDepthMeters: rb.depthM || 16,
+                        floors: rb.floors || 2,
+                        floorHeightMeters: rb.floorHeightM || 3.2,
+                        pieceLengthCm: dims.lengthCm,
+                        pieceWidthCm: dims.widthCm,
+                        pieceThicknessCm: dims.thicknessCm,
+                        unitPriceJod: mat.unitPriceJod,
+                        finishPriceDeltaJod: finish?.priceDeltaJod || 0
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const r = data.result;
+                    if (r) {
+                        const costEl = document.getElementById('dynMatCostVal');
+                        if (costEl) costEl.textContent = `${Number(r.estimatedTotalCostJod).toLocaleString()} د.أ`;
+                        const metaEl = document.getElementById('dynMatMetaLine');
+                        if (metaEl) {
+                            metaEl.innerHTML = `<span>📐 ${r.grossAreaWithWasteM2} م² • ${r.estimatedPieces.toLocaleString()} قطعة • ${r.coursesCount} مدماك</span><span>${r.engineeringNote}</span>`;
+                        }
+                    }
+                }
+            } catch {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDynamicMaterialsStudio();
+        });
+    </script>
 
     <!-- 6. Bottom Micro-Instructions & BIM Specs -->
     <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">

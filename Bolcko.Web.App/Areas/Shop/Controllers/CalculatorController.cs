@@ -13,17 +13,29 @@ namespace Bolcko.Web.App.Areas.Shop.Controllers
         private readonly IServiceManager _serviceManager;
         private readonly IUnitOfWork _uow;
         private readonly Blocko.Services.AI.IAiConstructionService _aiService;
+        private readonly Blocko.Services.AI.IBimDesignService _bimDesignService;
+        private readonly Blocko.Services.AI.IBimObjectRegistry _objectRegistry;
+        private readonly Blocko.Services.Calculator.IMaterialSpecService _materialSpecService;
+        private readonly Blocko.Services.Calculator.MaterialQuantityCalculatorFacade _quantityFacade;
         private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
 
         public CalculatorController(
             IServiceManager serviceManager,
             IUnitOfWork uow,
             Blocko.Services.AI.IAiConstructionService aiService,
+            Blocko.Services.AI.IBimDesignService bimDesignService,
+            Blocko.Services.AI.IBimObjectRegistry objectRegistry,
+            Blocko.Services.Calculator.IMaterialSpecService materialSpecService,
+            Blocko.Services.Calculator.MaterialQuantityCalculatorFacade quantityFacade,
             Microsoft.Extensions.Configuration.IConfiguration config)
         {
             _serviceManager = serviceManager;
             _uow = uow;
             _aiService = aiService;
+            _bimDesignService = bimDesignService;
+            _objectRegistry = objectRegistry;
+            _materialSpecService = materialSpecService;
+            _quantityFacade = quantityFacade;
             _config = config;
         }
 
@@ -122,47 +134,72 @@ namespace Bolcko.Web.App.Areas.Shop.Controllers
             {
                 try
                 {
-                    var connStr = _config.GetConnectionString("DefaultConnection");
-                    await using var conn = new Npgsql.NpgsqlConnection(connStr);
-                    await conn.OpenAsync(ct);
-                    await EnsureBcnfBimTablesAsync(conn, ct);
-                    await using var cmd = new Npgsql.NpgsqlCommand(
-                        @"INSERT INTO ""AiBimDesigns"" (""StyleId"", ""PromptText"", ""BuildingCode"", ""WidthMeters"", ""DepthMeters"", ""Floors"", ""FloorHeightMeters"", ""SlabSystem"", ""SlabThicknessMeters"")
-                          SELECT ""Id"", @p, @c, @w, @d, @f, @fh, @s, @st FROM ""ArchitecturalStyles"" WHERE ""Code"" = @style LIMIT 1
-                          RETURNING ""Id"";", conn);
-                    cmd.Parameters.AddWithValue("p", request.Prompt);
-                    cmd.Parameters.AddWithValue("c", result.BuildingCodeName ?? "JO_CODE");
-                    cmd.Parameters.AddWithValue("w", result.Building.WidthMeters);
-                    cmd.Parameters.AddWithValue("d", result.Building.DepthMeters);
-                    cmd.Parameters.AddWithValue("f", result.Building.Floors);
-                    cmd.Parameters.AddWithValue("fh", result.Building.FloorHeightMeters);
-                    cmd.Parameters.AddWithValue("s", result.Building.SlabSystem ?? "Ribbed");
-                    cmd.Parameters.AddWithValue("st", result.Building.SlabThicknessMeters);
-                    cmd.Parameters.AddWithValue("style", result.Building.Style ?? "classic");
-                    var designIdObj = await cmd.ExecuteScalarAsync(ct);
-                    if (designIdObj is int designId)
-                    {
-                        foreach (var comp in result.SceneComponents)
-                        {
-                            await using var cCmd = new Npgsql.NpgsqlCommand(
-                                @"INSERT INTO ""AiBimSceneComponents"" (""DesignId"", ""ComponentType"", ""PosX"", ""PosY"", ""PosZ"", ""Width"", ""Depth"", ""Height"", ""ColorHex"")
-                                  VALUES (@did, @t, @x, @y, @z, @w, @d, @h, @col);", conn);
-                            cCmd.Parameters.AddWithValue("did", designId);
-                            cCmd.Parameters.AddWithValue("t", comp.Type ?? "garden");
-                            cCmd.Parameters.AddWithValue("x", comp.PosX);
-                            cCmd.Parameters.AddWithValue("y", comp.PosY);
-                            cCmd.Parameters.AddWithValue("z", comp.PosZ);
-                            cCmd.Parameters.AddWithValue("w", comp.Width);
-                            cCmd.Parameters.AddWithValue("d", comp.Depth);
-                            cCmd.Parameters.AddWithValue("h", comp.Height);
-                            cCmd.Parameters.AddWithValue("col", comp.ColorHex ?? "#4ade80");
-                            await cCmd.ExecuteNonQueryAsync(ct);
-                        }
-                    }
+                    await _bimDesignService.SaveDesignAsync(request, result, null, ct);
                 }
                 catch { /* Non-blocking persistence */ }
             }
             return Ok(result);
+        }
+
+        [HttpGet]
+        [Route("Shop/Calculator/GetDesign")]
+        public async Task<IActionResult> GetDesign([FromQuery] string code, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                return BadRequest(new { success = false, message = "Design code is required." });
+            }
+            var design = await _bimDesignService.GetByShareCodeAsync(code, ct);
+            if (design == null)
+            {
+                return NotFound(new { success = false, message = "Design not found." });
+            }
+            return Ok(design);
+        }
+
+        [HttpPost]
+        [Route("Shop/Calculator/ApproveDesign")]
+        public async Task<IActionResult> ApproveDesign([FromBody] ApproveDesignRequestDto req, CancellationToken ct)
+        {
+            if (req == null || string.IsNullOrWhiteSpace(req.ShareCode))
+                return BadRequest(new { success = false, message = "ShareCode is required." });
+
+            var (found, learnedCount) = await _bimDesignService.ApproveDesignAsync(req.ShareCode, req.DisplayName, req.TrustWeight <= 0 ? 1 : req.TrustWeight, ct);
+            if (!found) return NotFound(new { success = false, message = "Design not found." });
+
+            return Ok(new { success = true, shareCode = req.ShareCode, status = "Approved", learnedObjectsCount = learnedCount });
+        }
+
+        [HttpGet]
+        [Route("Shop/Calculator/ObjectLibrary")]
+        public async Task<IActionResult> GetObjectLibrary([FromQuery] string? type, CancellationToken ct)
+        {
+            var items = await _objectRegistry.GetApprovedObjectsAsync(type, 40, ct);
+            return Ok(new { success = true, count = items.Count, objects = items });
+        }
+
+        public class ApproveDesignRequestDto
+        {
+            public string ShareCode { get; set; } = string.Empty;
+            public string? DisplayName { get; set; }
+            public int TrustWeight { get; set; } = 1;
+        }
+
+        [HttpGet]
+        [Route("Shop/Calculator/Materials")]
+        public async Task<IActionResult> GetMaterials(CancellationToken ct)
+        {
+            var materials = await _materialSpecService.GetAllActiveMaterialsAsync(ct);
+            return Ok(new { success = true, materials });
+        }
+
+        [HttpPost]
+        [Route("Shop/Calculator/CalculateMaterial")]
+        public IActionResult CalculateMaterial([FromBody] Blocko.Services.Calculator.MaterialQuantityRequest req)
+        {
+            if (req == null) return BadRequest(new { success = false });
+            var res = _quantityFacade.Calculate(req);
+            return Ok(new { success = true, result = res });
         }
 
         [HttpGet]
