@@ -62,7 +62,11 @@ namespace Bolcko.Web.App.Areas.Shop.Controllers
             if (!cache.TryGetValue(productsKey, out object? productsObj) || productsObj is not IEnumerable<Bolcko.Domain.Entities.Product.DTOs.ProductDto> translatedProducts)
             {
                 var featuredProducts = await _serviceManager.ProductService.GetFeaturedProductsAsync();
-                translatedProducts = await featuredProducts.TranslateAsync(_translationService, culture, HttpContext.RequestServices);
+                var rawTranslated = await featuredProducts.TranslateAsync(_translationService, culture, HttpContext.RequestServices);
+                translatedProducts = rawTranslated
+                    .GroupBy(p => (p.Name ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First())
+                    .ToList();
                 if (translatedProducts.Any())
                 {
                     using (var entry = cache.CreateEntry(productsKey))

@@ -35,6 +35,11 @@
                 <span class="material-symbols-outlined text-sm text-[#E8A020]">visibility</span>
                 <span id="xrayBtnText">@(isEn ? "X-Ray Skeleton" : "رؤية الهيكل العظم")</span>
             </button>
+            <button type="button" onclick="const on = window.Blocko3DEngine?.toggleEngineeringDimensions(); this.classList.toggle('border-sky-400', on); this.classList.toggle('text-sky-300', on);" id="revitDimBtn"
+                    class="px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-750 hover:border-slate-600 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-sm text-sky-400">straighten</span>
+                <span>@(isEn ? "Revit Dimensions" : "أبعاد ونقاط هندسية (Revit)")</span>
+            </button>
         </div>
     </div>
 
@@ -61,6 +66,15 @@
                 <span>@(isEn ? "Generate 3D & BOQ" : "توليد المجسم والكميات")</span>
             </button>
         </div>
+        <div id="aiBimProgressWrap" class="hidden space-y-1.5 pt-1">
+            <div class="flex items-center justify-between text-[11px]">
+                <span id="aiBimProgressStepText" class="text-sky-300 font-semibold"></span>
+                <span id="aiBimProgressPct" class="text-slate-400 font-mono">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="aiBimProgressBar" class="h-full bg-gradient-to-r from-amber-500 via-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+        </div>
         <div id="aiBimResultBox" class="hidden pt-2 border-t border-slate-800 space-y-2 text-xs">
             <div class="flex items-center justify-between text-[#E8A020] font-bold">
                 <span id="aiCodeBadge"></span>
@@ -82,10 +96,24 @@
             const statusEl = document.getElementById('aiBimStatus');
             const btn = document.getElementById('aiBimRunBtn');
             const box = document.getElementById('aiBimResultBox');
+            const pWrap = document.getElementById('aiBimProgressWrap');
+            const pBar = document.getElementById('aiBimProgressBar');
+            const pTxt = document.getElementById('aiBimProgressStepText');
+            const pPct = document.getElementById('aiBimProgressPct');
             if (!countryCode) { statusEl.textContent = 'يرجى تحديد الكود الهندسي المطلوب'; return; }
             if (!prompt) { statusEl.textContent = 'يرجى كتابة وصف المشروع أولاً'; return; }
             btn.disabled = true;
-            statusEl.textContent = 'جاري التحليل الهندسي وتوليد الـ 3D BIM...';
+            statusEl.textContent = '';
+            const setStep = (pct, msg) => {
+                if (pWrap) pWrap.classList.remove('hidden');
+                if (pBar) pBar.style.width = pct + '%';
+                if (pPct) pPct.textContent = pct + '%';
+                if (pTxt) pTxt.textContent = msg;
+            };
+            setStep(30, '1/3 تحليل المخطط المعماري وتوزيع الكتل الهندسية...');
+            const step2Timer = setTimeout(() => {
+                setStep(68, '2/3 حساب المحاور والأعمدة والتسليح وفق الكود الأردني (JO_CODE)...');
+            }, 1400);
             try {
                 const res = await fetch('/Shop/Calculator/AiGenerateBim', {
                     method: 'POST',
@@ -93,11 +121,14 @@
                     body: JSON.stringify({ prompt, countryCode, language: '@(isEn ? "en" : "ar")' })
                 });
                 const data = await res.json();
+                clearTimeout(step2Timer);
                 if (!data.success) {
+                    if (pWrap) pWrap.classList.add('hidden');
                     statusEl.textContent = data.errorMessage || 'تعذر التوليد حالياً';
                     btn.disabled = false;
                     return;
                 }
+                setStep(100, '3/3 بناء المجسم ثلاثي الأبعاد والأبعاد الهندسية...');
                 statusEl.textContent = '';
                 box.classList.remove('hidden');
                 document.getElementById('aiCodeBadge').textContent = data.buildingCodeName || countryCode;
@@ -110,21 +141,31 @@
                         <div class="text-[10px] text-slate-400 mt-0.5">${it.codeRationale || ''}</div>
                     </div>`
                 ).join('');
+                const groundMasses = (data.building?.masses || []).filter(m => (m.startFloor || 0) === 0);
+                const groundArea = groundMasses.length > 0
+                    ? groundMasses.reduce((sum, m) => sum + ((m.widthMeters || 8) * (m.depthMeters || 8)), 0)
+                    : ((data.building?.widthMeters || 16) * (data.building?.depthMeters || 16));
+                const areaEl = document.getElementById('areaInput');
+                if (areaEl) {
+                    areaEl.value = Math.max(50, Math.min(1500, Math.round(groundArea)));
+                }
+                if (data.building?.floors && window.BlockoCalculator?.setFloors) {
+                    window.BlockoCalculator.setFloors(data.building.floors);
+                }
                 if (data.building?.style && window.BlockoCalculator?.setArchitecturalStyle) {
-                    window.BlockoCalculator.setArchitecturalStyle(data.building.style);
+                    window.BlockoCalculator.setArchitecturalStyle(data.building.style, true);
                 }
-                if (window.Blocko3DEngine?.renderAiSceneComponents) {
-                    window.Blocko3DEngine.renderAiSceneComponents(data.sceneComponents || []);
+                if (areaEl) {
+                    areaEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    areaEl.dispatchEvent(new Event('change', { bubbles: true }));
                 }
-                if (data.building?.widthMeters && data.building?.depthMeters) {
-                    const areaEl = document.getElementById('areaInput');
-                    if (areaEl) {
-                        areaEl.value = Math.round(data.building.widthMeters * data.building.depthMeters);
-                        areaEl.dispatchEvent(new Event('input', { bubbles: true }));
-                        areaEl.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
+                if (window.Blocko3DEngine?.applyAiBimScene) {
+                    window.Blocko3DEngine.applyAiBimScene(data);
                 }
+                setTimeout(() => { if (pWrap) pWrap.classList.add('hidden'); }, 700);
             } catch (e) {
+                clearTimeout(step2Timer);
+                if (pWrap) pWrap.classList.add('hidden');
                 statusEl.textContent = 'حدث خطأ في الاتصال';
             } finally {
                 btn.disabled = false;

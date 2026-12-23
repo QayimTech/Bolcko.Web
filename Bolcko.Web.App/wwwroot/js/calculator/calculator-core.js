@@ -238,6 +238,9 @@ class BlockoCalculatorController {
     }
 
     applyPreset(btn, area, floors, bType, fType, archStyle) {
+        if (window.Blocko3DEngine) {
+            window.Blocko3DEngine.activeAiData = null;
+        }
         document.querySelectorAll('.preset-btn').forEach(b => {
             b.className = 'preset-btn p-2.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition-all flex items-center justify-center sm:justify-start gap-1.5 text-center sm:text-start';
         });
@@ -262,8 +265,11 @@ class BlockoCalculatorController {
     }
 
     // ──────────────── ARCHITECTURAL STYLE & CONCEPTS ────────────────
-    setArchitecturalStyle(style) {
+    setArchitecturalStyle(style, fromAi = false) {
         if (window.Blocko3DEngine) {
+            if (!fromAi) {
+                window.Blocko3DEngine.activeAiData = null;
+            }
             window.Blocko3DEngine.currentArchStyle = style;
         }
 

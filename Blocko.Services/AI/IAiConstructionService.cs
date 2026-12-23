@@ -31,20 +31,23 @@ public class AiBimResponse
 
 public class AiSceneComponentDto
 {
-    public string Type { get; set; } = string.Empty; // garden, pool, tree, fence
+    public string Type { get; set; } = string.Empty; // garden, pool, fountain, tree, fence, pergola
+    public string SubType { get; set; } = string.Empty; // grass, red_sand, stone_paving, rectangular, circular, infinity, olive, palm, cypress, stone_courses
     public double PosX { get; set; }
     public double PosY { get; set; }
     public double PosZ { get; set; }
     public double Width { get; set; }
     public double Depth { get; set; }
     public double Height { get; set; }
+    public int Courses { get; set; } = 6;
     public string ColorHex { get; set; } = "#22c55e";
+    public string Label { get; set; } = string.Empty;
 }
 
 public class BimSiteSpec
 {
-    public double LandWidthMeters { get; set; } = 25;
-    public double LandDepthMeters { get; set; } = 30;
+    public double LandWidthMeters { get; set; } = 28;
+    public double LandDepthMeters { get; set; } = 32;
     public double SunAzimuthDegrees { get; set; } = 135;
     public string WindDirection { get; set; } = "NW";
     public bool HasGarden { get; set; }
@@ -53,15 +56,36 @@ public class BimSiteSpec
     public bool HasFence { get; set; }
 }
 
+public class BimMassDto
+{
+    public string Id { get; set; } = "main";
+    public string Geometry { get; set; } = "box"; // box, hexagon, octagon, cylinder
+    public double PosX { get; set; } = 0;
+    public double PosZ { get; set; } = 0;
+    public int StartFloor { get; set; } = 0;
+    public int FloorCount { get; set; } = 1;
+    public double WidthMeters { get; set; } = 12;
+    public double DepthMeters { get; set; } = 10;
+    public double RotationDeg { get; set; } = 0;
+    public string Material { get; set; } = "stone"; // stone, exposed_concrete, glass, wood, mashrabiya
+    public bool HasArches { get; set; } = false;
+    public bool HasMashrabiya { get; set; } = false;
+    public bool HasBalcony { get; set; } = false;
+}
+
 public class BimBuildingSpec
 {
+    public string Title { get; set; } = string.Empty;
     public string Style { get; set; } = "modern"; // classic, modern, l_shape, apartment
+    public string Shape { get; set; } = "custom"; // rect, l_shape, u_shape, cantilever, stepped, hexagon, courtyard, custom
+    public string FacadeMaterial { get; set; } = "stone"; // stone, exposed_concrete, glass_curtain, travertine, white_maan, wood
     public double WidthMeters { get; set; } = 16;
     public double DepthMeters { get; set; } = 18;
     public int Floors { get; set; } = 2;
     public double FloorHeightMeters { get; set; } = 3.2;
     public string SlabSystem { get; set; } = "Ribbed"; // Ribbed, Solid, Flat
     public double SlabThicknessMeters { get; set; } = 0.25;
+    public List<BimMassDto> Masses { get; set; } = new();
 }
 
 public class AiBoqItem
