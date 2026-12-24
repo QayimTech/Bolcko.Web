@@ -62,11 +62,20 @@ namespace Bolcko.Web.App.Areas.Delivery.Controllers
         }
 
         [HttpGet]
-        public IActionResult Register(string? returnUrl = null)
+        public async Task<IActionResult> Register(string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToAction("Index", "Home", new { area = "Delivery" });
+                var user = await _userManager.GetUserAsync(User);
+                if (user != null)
+                {
+                    if (await _userManager.IsInRoleAsync(user, "DeliveryCompanyUser"))
+                        return RedirectToAction("Index", "Home", new { area = "Delivery" });
+
+                    var existingDriver = await _serviceManager.DeliveryService.GetDriverByUserIdAsync(user.Id);
+                    if (existingDriver != null)
+                        return RedirectToAction("Index", "Home", new { area = "Delivery" });
+                }
             }
             ViewBag.ReturnUrl = returnUrl;
             return View();

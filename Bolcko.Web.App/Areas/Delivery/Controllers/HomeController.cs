@@ -58,6 +58,10 @@ namespace Bolcko.Web.App.Areas.Delivery.Controllers
             var driver = await _serviceManager.DeliveryService.GetDriverByUserIdAsync(user.Id);
             if (driver == null)
             {
+                if (await _userManager.IsInRoleAsync(user, "SuperAdmin") || await _userManager.IsInRoleAsync(user, "Admin"))
+                {
+                    return RedirectToAction("Index", "DeliveryDispatch", new { area = "Admin" });
+                }
                 TempData["Info"] = "لم يتم ربط حسابك بملف ناقل أو كابتن بعد. يرجى إكمال التسجيل أولاً.";
                 return RedirectToAction("Register", "Account", new { area = "Delivery" });
             }
